@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoTole Prospect v8</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --gold: #E8A020;
+  --blue-act: #4A7CF7;
+  --red-del: #E84848;
+  --bg: #0a1628;
+  --card: #111f3a;
+  --card2: #152340;
+  --border: rgba(255,255,255,0.1);
+  --text: #e8edf5;
+  --muted: rgba(200,215,240,0.55);
+  --row-h: 46px;
+  --thead-h: 38px;
+  --header-h: 60px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body { min-height: 100%; background: var(--bg); font-family: system-ui, -apple-system, sans-serif; overflow-y: auto; overflow-x: hidden; }
+
+/* ═══ HEADER ═══ */
+#appHeader {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 300;
+  height: var(--header-h); background: #071022;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+}
+.logo-main { font-size: 18px; font-weight: 700; color: #fff; }
+.logo-main span { color: var(--gold); }
+.logo-sub { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+nav a {
+  color: rgba(255,255,255,0.45); font-size: 13px; cursor: pointer;
+  text-decoration: none; margin-left: 6px;
+  padding: 6px 14px; border-radius: 8px; transition: all .15s;
+}
+nav a:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.8); }
+nav a.active { background: rgba(74,124,247,0.18); color: #fff; border: 1px solid rgba(74,124,247,0.35); }
+
+/* ═══ PAGES ═══ */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ═══ METRICS BAR (dashboard only) ═══ */
+#metricsBar {
+  position: fixed; top: var(--header-h); left: 0; right: 0; z-index: 299;
+  background: var(--bg); padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+.mc { background: var(--card); border-radius: 10px; border: 1px solid var(--border); padding: 12px 18px; }
+.mc.blue  { border-color: rgba(74,124,247,0.5); }
+.mc.gold  { border-color: rgba(232,160,32,0.5); }
+.mc.green { border-color: rgba(45,184,122,0.5); }
+.ml { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 4px; }
+.mv { font-size: 22px; font-weight: 700; color: var(--text); display: block; }
+.mc.blue .mv { color: #7aa8ff; } .mc.gold .mv { color: #f0b84a; }
+.ms { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.diff-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 2px; }
+.dp { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.dp.perf { background: rgba(42,74,138,.4); border: 1px solid #2A4A8A; color: #7aa8ff; }
+.dp.toit { background: rgba(200,48,80,.3); border: 1px solid #C83050; color: #ff8fa0; }
+
+/* ═══ DASHBOARD CONTENT ═══ */
+#dashContent { padding: 0 24px 40px; }
+.table-block { margin-bottom: 28px; }
+.toolbar { height: 50px; display: flex; align-items: center; justify-content: space-between; }
+.toolbar-right { display: flex; gap: 8px; align-items: center; }
+.search-box { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; }
+.search-box input { border: none; background: transparent; outline: none; font-size: 13px; color: var(--text); width: 170px; }
+.search-box input::placeholder { color: var(--muted); }
+.btn-col { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; cursor: pointer; }
+.btn-add { background: var(--blue-act); color: white; border: none; border-radius: 8px; padding: 7px 14px; font-size: 12px; cursor: pointer; }
+.table-title-main { font-size: 15px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 10px; }
+.title-badge { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+.title-badge.prospects { background: rgba(74,124,247,.2); border: 1px solid rgba(74,124,247,.4); color: #7aa8ff; }
+.title-badge.coupe     { background: rgba(160,32,80,.25); border: 1px solid rgba(160,32,80,.5); color: #ff88aa; }
+.table-outer { background: var(--card); border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+.table-scroll { overflow-x: auto; overflow-y: hidden; display: flex; flex-direction: column; }
+.table-scroll::-webkit-scrollbar { height: 6px; }
+.table-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+.thead-wrap { flex-shrink: 0; background: var(--card2); border-bottom: 1px solid var(--border); }
+.tbody-wrap { height: calc(10 * var(--row-h)); max-height: calc(10 * var(--row-h)); flex-shrink: 0; overflow-y: auto; overflow-x: hidden; }
+.tbody-wrap::-webkit-scrollbar { width: 6px; }
+.tbody-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+.tbody-wrap::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.28); }
+table.main { border-collapse: collapse; table-layout: fixed; }
+table.main th, table.main td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-right: 1px solid var(--border); }
+table.main th:last-child, table.main td:last-child { border-right: none; }
+table.main th { position: relative; padding: 0 11px; height: var(--thead-h); font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; text-align: left; background: var(--card2); user-select: none; }
+table.main td { padding: 0 11px; height: var(--row-h); font-size: 14px; color: var(--text); border-bottom: 1px solid var(--border); vertical-align: middle; }
+table.main tr:last-child td { border-bottom: none; }
+table.main tr:hover td { background: rgba(255,255,255,0.025); }
+table.main tr.selected td { background: rgba(74,124,247,0.1) !important; }
+td[contenteditable=true]:focus { background: rgba(74,124,247,0.15) !important; outline: 2px solid var(--blue-act); outline-offset: -2px; border-radius: 3px; }
+.table-block.coupe .thead-wrap { border-left: 3px solid rgba(160,32,80,.5); }
+.table-block.coupe table.main tr.selected td { background: rgba(160,32,80,0.12) !important; }
+.cb-cell { width: 36px !important; padding: 0 4px 0 12px !important; }
+input[type=checkbox] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--blue-act); }
+.tick-check { width: 17px; height: 17px; cursor: pointer; accent-color: #2DB87A; }
+.name-cell { font-weight: 500; color: #7aa8ff; cursor: text; }
+.name-cell.red { color: #E84848; }
+.loc-cell { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+.amount-cell { font-weight: 600; text-align: right; color: #f0b84a; }
+.resize-handle { position: absolute; right: 0; top: 0; bottom: 0; width: 6px; cursor: col-resize; background: transparent; z-index: 10; transition: background .15s; }
+.resize-handle:hover, .resize-handle.dragging { background: rgba(74,124,247,0.5); }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 600; cursor: pointer; color: #fff; white-space: nowrap; user-select: none; transition: filter .15s; }
+.badge:hover { filter: brightness(1.15); }
+.badge.faire-devis{background:#E8A020}.badge.devis-envoye{background:#E87070}
+.badge.devis-accepte{background:#2DB87A}.badge.devis-refuser{background:#C8304A}
+.badge.mettre-en-coupe{background:#A02050}.badge.prendre-rdv{background:#1A7A40}
+.badge.devis-poseur{background:#8ABF30}.badge.rdv-client{background:#5A9CE8}
+.badge.en-cours{background:#E8A020}.badge.tole-perforee{background:#2A4A8A}.badge.tole-toiture{background:#C83050}
+.file-cell { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+.file-thumb { display: inline-flex; align-items: center; gap: 2px; background: rgba(74,124,247,0.15); border: 1px solid rgba(74,124,247,0.3); border-radius: 5px; padding: 1px 6px; font-size: 10px; color: #7aa8ff; cursor: pointer; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 0; }
+.file-thumb:hover { background: rgba(74,124,247,0.3); }
+.file-add-btn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; background: rgba(255,255,255,0.07); border: 1px dashed rgba(255,255,255,0.25); border-radius: 5px; cursor: pointer; color: var(--muted); font-size: 13px; flex-shrink: 0; transition: all .15s; }
+.file-add-btn:hover { background: rgba(74,124,247,0.2); border-color: var(--blue-act); color: #fff; }
+input.file-hidden { display: none; }
+.btn-send-coupe { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px; background: rgba(160,32,80,0.18); border: 1px solid rgba(160,32,80,0.45); border-radius: 7px; cursor: pointer; color: #ff88aa; font-size: 14px; transition: background .15s, transform .1s; }
+.btn-send-coupe:hover { background: rgba(160,32,80,0.45); border-color: rgba(160,32,80,0.8); color: #fff; transform: scale(1.1); }
+.btn-livre { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 7px; cursor: pointer; font-size: 11px; font-weight: 600; border: 1px solid rgba(45,184,122,0.4); background: rgba(45,184,122,0.12); color: #4dd494; transition: background .15s, transform .1s; white-space: nowrap; }
+.btn-livre:hover { background: rgba(45,184,122,0.3); color: #fff; transform: scale(1.05); }
+.btn-livre.done { background: rgba(45,184,122,0.25); border-color: #2DB87A; color: #2DB87A; }
+@keyframes flashSent { 0%{background:rgba(160,32,80,.35)} 100%{background:transparent} }
+tr.flash-sent td { animation: flashSent .7s ease; }
+.section-sep { display: flex; align-items: center; gap: 12px; margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.section-sep::before, .section-sep::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* ═══ ACTION BARS ═══ */
+.action-bar { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(110px); width: calc(100% - 80px); max-width: 900px; border-radius: 14px; padding: 12px 20px; display: flex; align-items: center; gap: 8px; z-index: 9999; transition: transform .35s cubic-bezier(.34,1.4,.64,1), opacity .3s; opacity: 0; pointer-events: none; box-shadow: 0 8px 32px rgba(0,0,0,.5); }
+.action-bar.visible { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: all; }
+#actionBar1 { background: #071022; border: 1.5px solid rgba(232,160,32,.6); }
+#actionBar2 { background: #160820; border: 1.5px solid rgba(160,32,80,.6); }
+#actionBarC { background: #071022; border: 1.5px solid rgba(74,124,247,.6); }
+.sel-pill { color:#fff; font-size:12px; font-weight:700; border-radius:20px; padding:2px 9px; }
+.sel-pill.p1{background:var(--blue-act)}.sel-pill.p2{background:#A02050}.sel-pill.pc{background:#4A7CF7}
+.sel-lbl { font-size:13px; color:rgba(255,255,255,.7); white-space:nowrap; margin-right:4px; }
+.adiv { width:1px; height:22px; background:rgba(255,255,255,.15); margin:0 2px; }
+.abtn { display:flex; align-items:center; gap:6px; padding:7px 13px; border-radius:8px; font-size:12px; font-weight:500; cursor:pointer; border:none; background:rgba(255,255,255,.08); color:#fff; white-space:nowrap; transition:background .15s; }
+.abtn:hover{background:rgba(255,255,255,.18)}.abtn.del{background:var(--red-del);margin-left:auto}.abtn.del:hover{background:#c93030}
+.btn-desel { background:transparent; border:1px solid rgba(255,255,255,.2); border-radius:50%; color:rgba(255,255,255,.5); cursor:pointer; width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-size:13px; }
+.btn-desel:hover{background:rgba(255,255,255,.12);color:#fff}
+.spicker { display:none; position:fixed; background:#152340; border:1px solid rgba(255,255,255,.15); border-radius:12px; padding:8px; z-index:10001; min-width:180px; box-shadow:0 8px 28px rgba(0,0,0,.4); }
+.spicker.open{display:block}
+.spicker-item{padding:7px 10px;cursor:pointer;border-radius:6px}
+.spicker-item:hover{background:rgba(255,255,255,.07)}
+.col-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;align-items:center;justify-content:center}
+.col-modal.open{display:flex}
+.col-box{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:20px;width:280px;max-height:80vh;overflow-y:auto}
+.col-box h3{font-size:14px;font-weight:500;margin-bottom:14px;color:var(--text)}
+.col-item{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.col-item:last-child{border-bottom:none}
+.col-item label{font-size:13px;color:var(--text);display:flex;align-items:center;gap:8px;cursor:pointer;flex:1}
+.btn-close-modal{background:var(--blue-act);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;cursor:pointer;margin-top:14px;width:100%}
+.s-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9000;align-items:flex-end;justify-content:center}
+.s-overlay.open{display:flex}
+.s-sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:0 16px 32px;animation:slideUp .28s cubic-bezier(.34,1.3,.64,1)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sh-head{display:flex;align-items:center;justify-content:space-between;padding:18px 4px 16px;border-bottom:1px solid #e8e8e8;margin-bottom:14px}
+.sh-head h3{font-size:17px;font-weight:700;color:#111;text-align:center;flex:1}
+.sh-close{width:32px;height:32px;border-radius:50%;background:#f0f0f0;border:none;cursor:pointer;font-size:16px;color:#666;display:flex;align-items:center;justify-content:center}
+.sh-opts{display:flex;flex-direction:column;gap:10px}
+.sh-opt{border:none;border-radius:12px;padding:15px;font-size:15px;font-weight:500;color:#fff;cursor:pointer;text-align:center;transition:filter .15s,transform .1s;position:relative;outline:none}
+.sh-opt:hover{filter:brightness(1.08)}.sh-opt:active{transform:scale(.98)}
+.sh-opt.sel-opt{box-shadow:0 0 0 3px #4A7CF7,0 0 0 5px rgba(74,124,247,.25)}
+.sh-opt.faire-devis{background:#E8A020}.sh-opt.devis-envoye{background:#E87070}
+.sh-opt.devis-accepte{background:#2DB87A}.sh-opt.devis-refuser{background:#C8304A}
+.sh-opt.mettre-en-coupe{background:#A02050}.sh-opt.prendre-rdv{background:#1A7A40}
+.sh-opt.devis-poseur{background:#8ABF30}.sh-opt.rdv-client{background:#5A9CE8}
+.sh-opt.en-cours{background:#E8A020}.sh-opt.tole-perforee{background:#2A4A8A}
+.sh-opt.tole-toiture{background:#C83050}.sh-opt.empty-opt{background:#c8c8c8}
+.sh-opt .no-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:17px;opacity:.7}
+.fmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:11000;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.fmodal.open{display:flex}
+.fmodal-inner{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:16px;max-width:90vw;max-height:88vh;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px}
+.fmodal-inner img{max-width:80vw;max-height:70vh;border-radius:8px}
+.fmodal-inner iframe{width:80vw;height:70vh;border:none;border-radius:8px}
+.fmodal-title{font-size:14px;font-weight:500;color:var(--text)}
+.fmodal-close{background:var(--red-del);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:12px;cursor:pointer}
+.resize-line{position:fixed;top:0;bottom:0;width:2px;background:var(--blue-act);opacity:.6;z-index:9998;pointer-events:none;display:none}
+
+/* ═══════════════════════════════════════
+   PAGE CLIENTS
+═══════════════════════════════════════ */
+#clientsPage {
+  padding: 0 24px 60px;
+  padding-top: calc(var(--header-h) + 24px);
+}
+
+/* sticky sub-header on clients page */
+#clientsBar {
+  position: sticky; top: var(--header-h); z-index: 100;
+  background: var(--bg); padding: 16px 0 12px;
+  margin-bottom: 4px;
+}
+.clients-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.clients-top h2 { font-size: 20px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; }
+.clients-top h2 i { color: var(--gold); }
+.clients-top p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+/* metrics row */
+.clients-metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 14px; }
+.cmc { background: var(--card); border-radius: 10px; border: 1px solid var(--border); padding: 12px 16px; }
+.cmc.blue  { border-color: rgba(74,124,247,0.4); }
+.cmc.green { border-color: rgba(45,184,122,0.4); }
+.cmc.gold  { border-color: rgba(232,160,32,0.4); }
+.cmc.red   { border-color: rgba(232,72,72,0.4); }
+.cml { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 4px; }
+.cmv { font-size: 22px; font-weight: 700; }
+.cmc.blue .cmv{color:#7aa8ff} .cmc.green .cmv{color:#4dd494} .cmc.gold .cmv{color:#f0b84a} .cmc.red .cmv{color:#ff7070}
+
+/* filter tabs */
+.client-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ctab { padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--muted); transition: all .15s; white-space: nowrap; }
+.ctab:hover { background: rgba(255,255,255,.06); color: var(--text); }
+.ctab.active { background: rgba(74,124,247,.2); border-color: rgba(74,124,247,.5); color: #7aa8ff; }
+.ctab.active.livres    { background: rgba(45,184,122,.15); border-color: rgba(45,184,122,.4); color: #4dd494; }
+.ctab.active.supprimes { background: rgba(232,72,72,.15);  border-color: rgba(232,72,72,.4);  color: #ff7070; }
+.ctab-search { margin-left: auto; }
+.ctab-search .search-box { min-width: 220px; }
+
+/* ── CLIENT TABLE ── */
+.client-table-wrap {
+  background: var(--card);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.client-table-wrap table {
+  width: 100%; border-collapse: collapse;
+}
+.client-table-wrap thead th {
+  padding: 11px 16px;
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .6px;
+  background: var(--card2);
+  border-bottom: 1px solid var(--border);
+  text-align: left; white-space: nowrap;
+}
+.client-table-wrap thead th:first-child { width: 30px; }
+.client-table-wrap tbody tr { transition: background .12s; }
+.client-table-wrap tbody tr:hover td { background: rgba(255,255,255,.03); }
+.client-table-wrap tbody tr.archived-row td { opacity: .65; }
+.client-table-wrap tbody tr.archived-row:hover td { opacity: 1; background: rgba(232,72,72,.04); }
+.client-table-wrap tbody td {
+  padding: 13px 16px;
+  font-size: 13px; color: var(--text);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.client-table-wrap tbody tr:last-child td { border-bottom: none; }
+
+/* name cell */
+.ct-name { font-weight: 600; color: #7aa8ff; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.ct-name .livré-dot { width: 7px; height: 7px; border-radius: 50%; background: #2DB87A; flex-shrink: 0; }
+.ct-name .archived-dot { width: 7px; height: 7px; border-radius: 50%; background: #888; flex-shrink: 0; }
+
+/* contact info */
+.ct-contact { display: flex; flex-direction: column; gap: 3px; }
+.ct-contact-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.ct-contact-row i { font-size: 12px; flex-shrink: 0; }
+.ct-contact-row a { color: rgba(180,210,255,.75); text-decoration: none; }
+.ct-contact-row a:hover { color: #7aa8ff; text-decoration: underline; }
+
+/* files cell */
+.ct-files { display: flex; flex-direction: column; gap: 4px; }
+.ct-file-item { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 500; cursor: pointer; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background .12s; }
+.ct-file-item.devis-file { background: rgba(74,124,247,.15); border: 1px solid rgba(74,124,247,.3); color: #7aa8ff; }
+.ct-file-item.devis-file:hover { background: rgba(74,124,247,.3); }
+.ct-file-item.fichier-file { background: rgba(232,160,32,.12); border: 1px solid rgba(232,160,32,.3); color: #f0b84a; }
+.ct-file-item.fichier-file:hover { background: rgba(232,160,32,.25); }
+.ct-file-label { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+.ct-nofile { font-size: 12px; color: rgba(255,255,255,.2); font-style: italic; }
+.ct-file-add { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 11px; border: 1px dashed rgba(255,255,255,.2); color: var(--muted); cursor: pointer; margin-top: 2px; transition: all .12s; background: transparent; }
+.ct-file-add:hover { border-color: var(--blue-act); color: #7aa8ff; background: rgba(74,124,247,.08); }
+
+/* status pill */
+.ct-status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.ct-status.livré  { background: rgba(45,184,122,.18); border: 1px solid rgba(45,184,122,.35); color: #4dd494; }
+.ct-status.actif  { background: rgba(74,124,247,.14); border: 1px solid rgba(74,124,247,.3); color: #7aa8ff; }
+.ct-status.archivé{ background: rgba(180,180,180,.1); border: 1px solid rgba(180,180,180,.2); color: #888; }
+
+/* actions */
+.ct-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.btn-ct { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 7px; font-size: 11px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: rgba(255,255,255,.05); color: var(--muted); transition: all .15s; white-space: nowrap; }
+.btn-ct:hover { background: rgba(255,255,255,.12); color: var(--text); }
+.btn-ct.danger  { border-color: rgba(232,72,72,.4);  color: #ff7070; background: rgba(232,72,72,.06); }
+.btn-ct.danger:hover  { background: rgba(232,72,72,.2);  color: #fff; }
+.btn-ct.restore { border-color: rgba(45,184,122,.4); color: #4dd494; background: rgba(45,184,122,.06); }
+.btn-ct.restore:hover { background: rgba(45,184,122,.2); color: #fff; }
+.btn-ct.perm    { border-color: rgba(232,72,72,.3);  color: #cc5555; }
+.btn-ct.perm:hover    { background: rgba(232,72,72,.25); color: #fff; }
+.btn-ct.fiche  { border-color: rgba(74,124,247,.4); color: #7aa8ff; background: rgba(74,124,247,.08); }
+.btn-ct.fiche:hover  { background: rgba(74,124,247,.22); color: #fff; }
+
+/* ── FICHE CONTACT MODAL ── */
+.fiche-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:13000; align-items:center; justify-content:center; }
+.fiche-modal.open { display:flex; }
+.fiche-box {
+  background: #0e1c36; border:1px solid rgba(255,255,255,.12); border-radius:18px;
+  width:100%; max-width:560px; max-height:92vh;
+  overflow:hidden; display:flex; flex-direction:column;
+  box-shadow:0 24px 64px rgba(0,0,0,.65);
+  animation: modalIn .25s cubic-bezier(.34,1.3,.64,1);
+}
+.fiche-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:20px 24px 16px; border-bottom:1px solid rgba(255,255,255,.08); flex-shrink:0;
+}
+.fiche-header-left { display:flex; align-items:center; gap:14px; }
+.fiche-avatar {
+  width:48px; height:48px; border-radius:50%;
+  background:linear-gradient(135deg,#1A4A8A,#4A7CF7);
+  display:flex; align-items:center; justify-content:center;
+  font-size:19px; font-weight:700; color:#fff; flex-shrink:0;
+}
+.fiche-name { font-size:17px; font-weight:700; color:var(--text); }
+.fiche-sub  { font-size:12px; color:var(--muted); margin-top:3px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.fiche-close {
+  width:34px; height:34px; border-radius:50%;
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1);
+  color:var(--muted); cursor:pointer; font-size:15px;
+  display:flex; align-items:center; justify-content:center; transition:all .15s;
+}
+.fiche-close:hover { background:rgba(232,72,72,.2); color:#ff7070; border-color:rgba(232,72,72,.4); }
+.fiche-body { overflow-y:auto; flex:1; padding:20px 24px; display:flex; flex-direction:column; gap:18px; }
+.fiche-body::-webkit-scrollbar { width:5px; }
+.fiche-body::-webkit-scrollbar-thumb { background:rgba(255,255,255,.12); border-radius:3px; }
+.fiche-section { display:flex; flex-direction:column; gap:10px; }
+.fiche-section-title {
+  font-size:10px; font-weight:700; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.8px;
+  display:flex; align-items:center; gap:6px;
+  padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,.06);
+}
+.fiche-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.fiche-field { display:flex; flex-direction:column; gap:4px; }
+.fiche-label { font-size:10px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+.fiche-val {
+  font-size:13px; color:var(--text);
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+  border-radius:8px; padding:8px 11px; outline:none; width:100%; font-family:inherit;
+  transition:border .15s, background .15s;
+}
+.fiche-val:focus { border-color:rgba(74,124,247,.6); background:rgba(74,124,247,.08); }
+textarea.fiche-val { resize:vertical; min-height:72px; }
+.fiche-files { display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
+.fiche-file-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:7px; font-size:11px; font-weight:500; cursor:pointer; transition:background .12s; }
+.fiche-file-chip.devis { background:rgba(74,124,247,.15); border:1px solid rgba(74,124,247,.3); color:#7aa8ff; }
+.fiche-file-chip.devis:hover { background:rgba(74,124,247,.3); }
+.fiche-file-chip.fichier { background:rgba(232,160,32,.12); border:1px solid rgba(232,160,32,.3); color:#f0b84a; }
+.fiche-file-chip.fichier:hover { background:rgba(232,160,32,.25); }
+.fiche-nofile { font-size:12px; color:rgba(255,255,255,.2); font-style:italic; }
+.fiche-footer {
+  padding:14px 24px; border-top:1px solid rgba(255,255,255,.08);
+  display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-shrink:0;
+}
+.fiche-btn-cancel { background:rgba(255,255,255,.07); color:var(--muted); border:1px solid rgba(255,255,255,.1); border-radius:9px; padding:9px 20px; font-size:13px; cursor:pointer; transition:all .15s; }
+.fiche-btn-cancel:hover { background:rgba(255,255,255,.13); color:var(--text); }
+.fiche-btn-print { background:rgba(232,160,32,.12); color:#f0b84a; border:1px solid rgba(232,160,32,.35); border-radius:9px; padding:9px 18px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:background .15s; }
+.fiche-btn-print:hover { background:rgba(232,160,32,.28); color:#fff; }
+.fiche-btn-save { background:var(--blue-act); color:#fff; border:none; border-radius:9px; padding:9px 22px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:7px; box-shadow:0 4px 14px rgba(74,124,247,.3); transition:background .15s; }
+.fiche-btn-save:hover { background:#3a6ee0; }
+
+/* empty state */
+.clients-empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+.clients-empty i { font-size: 48px; display: block; margin-bottom: 12px; opacity: .35; }
+.clients-empty p { font-size: 14px; }
+
+/* date archived note */
+.archived-note { font-size: 10px; color: rgba(232,72,72,.7); margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+
+/* confirm delete modal */
+.confirm-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 12000; align-items: center; justify-content: center; }
+.confirm-modal.open { display: flex; }
+.confirm-box { background: var(--card); border-radius: 14px; border: 1px solid rgba(232,72,72,.4); padding: 28px 28px 22px; max-width: 420px; width: 90%; }
+.confirm-box h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.confirm-box p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+.confirm-name { color: #7aa8ff; font-weight: 600; }
+.confirm-btns { display: flex; gap: 10px; justify-content: flex-end; }
+.btn-confirm-cancel { background: rgba(255,255,255,.08); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 18px; font-size: 13px; cursor: pointer; }
+.btn-confirm-cancel:hover { background: rgba(255,255,255,.15); }
+.btn-confirm-delete { background: var(--red-del); color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn-confirm-delete:hover { background: #c93030; }
+
+/* ═══ BUTTON NEW CONTACT ═══ */
+.btn-new-contact {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--blue-act); color: #fff; border: none;
+  border-radius: 10px; padding: 10px 20px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: background .15s, transform .1s;
+  box-shadow: 0 4px 14px rgba(74,124,247,.35);
+}
+.btn-new-contact:hover { background: #3a6ee0; transform: translateY(-1px); }
+.btn-new-contact:active { transform: scale(.97); }
+
+/* ═══ CONTACT MODAL ═══ */
+.contact-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.75); z-index: 13000;
+  align-items: center; justify-content: center; padding: 16px;
+}
+.contact-modal.open { display: flex; }
+.contact-box {
+  background: #0e1c36; border: 1px solid rgba(255,255,255,.12);
+  border-radius: 18px; width: 100%; max-width: 820px; max-height: 92vh;
+  overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 24px 64px rgba(0,0,0,.6);
+  animation: modalIn .25s cubic-bezier(.34,1.3,.64,1);
+}
+@keyframes modalIn { from { transform: scale(.96) translateY(12px); opacity:0; } to { transform: none; opacity:1; } }
+.contact-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px 16px; border-bottom: 1px solid rgba(255,255,255,.08); flex-shrink: 0;
+}
+.contact-header-left { display: flex; align-items: center; gap: 14px; }
+.contact-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg,#2A4A8A,#4A7CF7);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; color: #fff; flex-shrink: 0; transition: background .3s;
+}
+.contact-header-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.contact-header-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.contact-close {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+  color: var(--muted); cursor: pointer; font-size: 15px;
+  display: flex; align-items: center; justify-content: center; transition: all .15s;
+}
+.contact-close:hover { background: rgba(232,72,72,.2); color: #ff7070; border-color: rgba(232,72,72,.4); }
+.contact-body {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  overflow-y: auto; flex: 1;
+}
+.contact-body.client-only { grid-template-columns: 1fr; }
+.contact-body.client-only #contactColLeft {
+  grid-column: 1 / -1;
+  border-right: none;
+  background: transparent;
+}
+.contact-body::-webkit-scrollbar { width: 5px; }
+.contact-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 3px; }
+.contact-col { padding: 20px 24px; }
+.contact-col:first-child { border-right: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.015); }
+.contact-section-title {
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .7px;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+}
+.cfield { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.cfield label { font-size: 11px; font-weight: 500; color: var(--muted); }
+.cfield input, .cfield select, .cfield textarea {
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px; color: var(--text); font-size: 13px;
+  padding: 8px 11px; outline: none; transition: border .15s, background .15s;
+  width: 100%; font-family: inherit;
+}
+.cfield input:focus, .cfield select:focus, .cfield textarea:focus {
+  border-color: rgba(74,124,247,.6); background: rgba(74,124,247,.08);
+}
+.cfield input::placeholder, .cfield textarea::placeholder { color: rgba(255,255,255,.2); }
+.cfield select option { background: #0e1c36; color: var(--text); }
+.cfield textarea { resize: vertical; min-height: 80px; }
+.cfield-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ctoggle-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--muted); cursor: pointer; padding: 6px 0;
+}
+.cfile-drop {
+  border: 2px dashed rgba(255,255,255,.15); border-radius: 10px; padding: 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--muted); cursor: pointer;
+  transition: border-color .15s, background .15s; text-align: center;
+}
+.cfile-drop:hover { border-color: rgba(74,124,247,.5); background: rgba(74,124,247,.05); }
+.cfile-preview-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cfile-preview-item {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(74,124,247,.15); border: 1px solid rgba(74,124,247,.3);
+  border-radius: 6px; padding: 3px 9px; font-size: 11px; color: #7aa8ff;
+}
+.cfile-preview-item .rm { cursor: pointer; color: rgba(255,255,255,.4); margin-left: 4px; font-size: 12px; }
+.cfile-preview-item .rm:hover { color: #ff7070; }
+.contact-footer {
+  padding: 14px 24px; border-top: 1px solid rgba(255,255,255,.08);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-shrink: 0; flex-wrap: wrap;
+}
+.contact-dest { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cdest-opt {
+  display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted);
+  cursor: pointer; padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1);
+  transition: all .15s;
+}
+.cdest-opt:has(input:checked) { background: rgba(74,124,247,.15); border-color: rgba(74,124,247,.4); color: #7aa8ff; }
+.cdest-opt input { display: none; }
+.contact-btn-cancel {
+  background: rgba(255,255,255,.07); color: var(--muted);
+  border: 1px solid rgba(255,255,255,.1); border-radius: 9px;
+  padding: 9px 20px; font-size: 13px; cursor: pointer; transition: all .15s;
+}
+.contact-btn-cancel:hover { background: rgba(255,255,255,.13); color: var(--text); }
+.contact-btn-save {
+  background: var(--blue-act); color: #fff; border: none; border-radius: 9px;
+  padding: 9px 22px; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background .15s, transform .1s;
+  display: inline-flex; align-items: center; gap: 7px;
+  box-shadow: 0 4px 14px rgba(74,124,247,.35);
+}
+.contact-btn-save:hover { background: #3a6ee0; }
+.contact-btn-save:active { transform: scale(.97); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="appHeader">
+  <div>
+    <div class="logo-main">ECO<span>TOLE</span> <span style="font-size:13px;font-weight:400;color:rgba(255,255,255,.5)">PROSPECT</span></div>
+    <div class="logo-sub">Unité de production · La Réunion</div>
+  </div>
+  <nav>
+    <a class="active" onclick="showPage('dashboard')">Tableau de bord</a>
+    <a onclick="showPage('clients')">Clients</a>
+    <a>Paramètres</a>
+  </nav>
+</div>
+
+<!-- ══════════════ PAGE DASHBOARD ══════════════ -->
+<div id="dashPage" class="page active">
+
+  <!-- METRICS -->
+  <div id="metricsBar">
+    <div class="metrics">
+      <div class="mc blue"><div class="ml">Prospects filtrés</div><span class="mv" id="mCount">0</span><div class="ms">total de la liste</div></div>
+      <div class="mc gold"><div class="ml">Chiffre d'affaires estimé</div><span class="mv" id="mCA">0 €</span><div class="ms">somme des montants</div></div>
+      <div class="mc" style="border-color:rgba(160,32,80,.5)"><div class="ml">Mise en coupe</div><span class="mv" id="mCoupe" style="color:#ff88aa">0</span><div class="ms">prospects en attente</div></div>
+      <div class="mc green">
+        <div class="ml">Tôle perforée vs Tôle toiture</div>
+        <div id="statut1BarWrap" style="margin:6px 0 4px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+            <span style="color:#7aa8ff;font-weight:600"><span id="dPerfN">0</span> Tôle perforée</span>
+            <span style="color:#ff8fa0;font-weight:600">Tôle toiture <span id="dToitN">0</span></span>
+          </div>
+          <div style="height:10px;border-radius:6px;overflow:hidden;background:rgba(200,48,80,.25);display:flex">
+            <div id="dBar" style="background:#2A4A8A;height:100%;border-radius:6px 0 0 6px;transition:width .4s ease;width:50%"></div>
+          </div>
+        </div>
+        <div class="ms" id="dSub">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dashContent">
+    <!-- TABLE 1 -->
+    <div class="table-block" id="block1">
+      <div class="toolbar">
+        <div class="table-title-main">Liste des demandes récentes <span class="title-badge prospects">Prospects</span></div>
+        <div class="toolbar-right">
+          <div class="search-box"><i class="ti ti-search" style="font-size:14px;color:var(--muted)"></i><input type="text" placeholder="Rechercher..." id="searchInput1" oninput="renderTable(1)"></div>
+          <button class="btn-col" onclick="openColModal(1)"><i class="ti ti-layout-columns"></i> Colonnes</button>
+          <button class="btn-add" onclick="openContactModal(1)"><i class="ti ti-plus"></i> Ajouter</button>
+        </div>
+      </div>
+      <div class="table-outer"><div class="table-scroll" id="tscroll1">
+        <div class="thead-wrap" id="theadWrap1"><table class="main" id="theadTable1"><colgroup id="theadCols1"></colgroup><thead><tr id="theadRow1"></tr></thead></table></div>
+        <div class="tbody-wrap" id="tbodyWrap1"><table class="main" id="tbodyTable1"><colgroup id="tbodyCols1"></colgroup><tbody id="tbody1"></tbody></table></div>
+      </div></div>
+    </div>
+
+    <div class="section-sep">MISE EN COUPE</div>
+
+    <!-- TABLE 2 -->
+    <div class="table-block coupe" id="block2">
+      <div class="toolbar">
+        <div class="table-title-main">Mise en coupe <span class="title-badge coupe">En coupe</span></div>
+        <div class="toolbar-right">
+          <div class="search-box"><i class="ti ti-search" style="font-size:14px;color:var(--muted)"></i><input type="text" placeholder="Rechercher..." id="searchInput2" oninput="renderTable(2)"></div>
+          <button class="btn-col" onclick="openColModal(2)"><i class="ti ti-layout-columns"></i> Colonnes</button>
+          <button class="btn-add" onclick="openContactModal(2)"><i class="ti ti-plus"></i> Ajouter</button>
+        </div>
+      </div>
+      <div class="table-outer"><div class="table-scroll" id="tscroll2">
+        <div class="thead-wrap" id="theadWrap2"><table class="main" id="theadTable2"><colgroup id="theadCols2"></colgroup><thead><tr id="theadRow2"></tr></thead></table></div>
+        <div class="tbody-wrap" id="tbodyWrap2"><table class="main" id="tbodyTable2"><colgroup id="tbodyCols2"></colgroup><tbody id="tbody2"></tbody></table></div>
+      </div></div>
+    </div>
+  </div>
+</div><!-- /dashPage -->
+
+<!-- ══════════════ PAGE CLIENTS ══════════════ -->
+<div id="clientsPage" class="page">
+
+  <div id="clientsBar">
+    <div class="clients-top">
+      <div>
+        <h2><i class="ti ti-users"></i>Clients</h2>
+        <p>Tous les contacts actifs et archivés</p>
+      </div>
+      <button class="btn-new-contact" onclick="openContactModal()">
+        <i class="ti ti-plus"></i> Nouveau contact
+      </button>
+    </div>
+
+    <div class="clients-metrics">
+      <div class="cmc blue"><div class="cml">Total</div><div class="cmv" id="cc-total">0</div></div>
+      <div class="cmc green"><div class="cml">Livrés</div><div class="cmv" id="cc-livres">0</div></div>
+      <div class="cmc gold"><div class="cml">En cours</div><div class="cmv" id="cc-encours">0</div></div>
+      <div class="cmc red"><div class="cml">Archivés</div><div class="cmv" id="cc-archives">0</div></div>
+    </div>
+
+    <div class="client-tabs">
+      <button class="ctab active" onclick="setClientFilter('tous',this)">Tous</button>
+      <button class="ctab" onclick="setClientFilter('actifs',this)">Actifs</button>
+      <button class="ctab livres" onclick="setClientFilter('livres',this)">✓ Livrés</button>
+      <button class="ctab supprimes" onclick="setClientFilter('supprimes',this)">Archivés</button>
+      <div class="ctab-search">
+        <div class="search-box">
+          <i class="ti ti-search" style="font-size:14px;color:var(--muted)"></i>
+          <input type="text" placeholder="Rechercher..." id="clientSearch" oninput="renderClients()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="client-table-wrap" id="clientTableWrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:30px"></th>
+          <th>Nom &amp; Prénom</th>
+          <th>Localisation</th>
+          <th>Téléphone</th>
+          <th>Adresse mail</th>
+          <th>Fichiers</th>
+          <th>Devis</th>
+          <th style="width:160px;text-align:right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="clientsTbody"></tbody>
+    </table>
+  </div>
+
+  <div class="clients-empty" id="clientsEmpty" style="display:none">
+    <i class="ti ti-user-off"></i>
+    <p>Aucun client trouvé</p>
+  </div>
+
+</div><!-- /clientsPage -->
+
+<!-- ACTION BAR 1 -->
+<div class="action-bar" id="actionBar1">
+  <span class="sel-pill p1" id="selNum1">0</span><span class="sel-lbl">sélectionné(s)</span>
+  <div class="adiv"></div>
+  <button class="abtn" onclick="openMultiStatut(event,1)"><i class="ti ti-tag"></i> Statut</button>
+  <button class="abtn" onclick="exportSelected(1)"><i class="ti ti-download"></i> Exporter</button>
+  <button class="abtn" onclick="duplicateSelected(1)"><i class="ti ti-copy"></i> Dupliquer</button>
+  <button class="abtn" style="background:rgba(232,160,32,.15);border:1px solid rgba(232,160,32,.35);color:#f0b84a" onclick="archiveSelected(1)"><i class="ti ti-archive"></i> Archiver</button>
+  <button class="abtn del" onclick="deleteSelected(1)"><i class="ti ti-trash"></i> Supprimer</button>
+  <button class="btn-desel" onclick="deselectAll(1)"><i class="ti ti-x"></i></button>
+</div>
+<!-- ACTION BAR 2 -->
+<div class="action-bar" id="actionBar2">
+  <span class="sel-pill p2" id="selNum2">0</span><span class="sel-lbl">sélectionné(s) — coupe</span>
+  <div class="adiv"></div>
+  <button class="abtn" onclick="openMultiStatut(event,2)"><i class="ti ti-tag"></i> Statut</button>
+  <button class="abtn" onclick="exportSelected(2)"><i class="ti ti-download"></i> Exporter</button>
+  <button class="abtn" onclick="duplicateSelected(2)"><i class="ti ti-copy"></i> Dupliquer</button>
+  <button class="abtn" style="background:rgba(232,160,32,.15);border:1px solid rgba(232,160,32,.35);color:#f0b84a" onclick="archiveSelected(2)"><i class="ti ti-archive"></i> Archiver</button>
+  <button class="abtn del" onclick="deleteSelected(2)"><i class="ti ti-trash"></i> Supprimer</button>
+  <button class="btn-desel" onclick="deselectAll(2)"><i class="ti ti-x"></i></button>
+</div>
+<!-- ACTION BAR CLIENTS -->
+<div class="action-bar" id="actionBarC" style="display:none"></div>
+
+<!-- STATUT PICKER -->
+<div class="spicker" id="spicker">
+  <div class="spicker-item" onclick="applyStatut('faire-devis')"><span class="badge faire-devis">Faire le devis</span></div>
+  <div class="spicker-item" onclick="applyStatut('devis-envoye')"><span class="badge devis-envoye">Devis envoyé</span></div>
+  <div class="spicker-item" onclick="applyStatut('devis-accepte')"><span class="badge devis-accepte">Devis accepté</span></div>
+  <div class="spicker-item" onclick="applyStatut('devis-refuser')"><span class="badge devis-refuser">Devis refusé</span></div>
+  <div class="spicker-item" onclick="applyStatut('mettre-en-coupe')"><span class="badge mettre-en-coupe">Mettre en coupe</span></div>
+  <div class="spicker-item" onclick="applyStatut('prendre-rdv')"><span class="badge prendre-rdv">Prendre RDV</span></div>
+  <div class="spicker-item" onclick="applyStatut('devis-poseur')"><span class="badge devis-poseur">Devis poseur</span></div>
+  <div class="spicker-item" onclick="applyStatut('rdv-client')"><span class="badge rdv-client">RDV chez le client</span></div>
+</div>
+<!-- STATUT OVERLAYS -->
+<div class="s-overlay" id="sOverlay" onclick="if(event.target===this)closeSheet('sOverlay')"><div class="s-sheet"><div class="sh-head"><button class="sh-close" onclick="closeSheet('sOverlay')">✕</button><h3>Statut</h3><span></span></div><div class="sh-opts" id="shOpts"></div></div></div>
+<div class="s-overlay" id="s1Overlay" onclick="if(event.target===this)closeSheet('s1Overlay')"><div class="s-sheet"><div class="sh-head"><button class="sh-close" onclick="closeSheet('s1Overlay')">✕</button><h3>Statut 1</h3><span></span></div><div class="sh-opts" id="shOpts1"></div></div></div>
+<!-- COL MODAL -->
+<div class="col-modal" id="colModal"><div class="col-box"><h3>Gérer les colonnes</h3><div id="colList"></div><button class="btn-close-modal" onclick="closeColModal()">Fermer</button></div></div>
+<!-- FILE MODAL -->
+<div class="fmodal" id="fmodal" onclick="if(event.target===this)this.classList.remove('open')"><div class="fmodal-inner"><div class="fmodal-title" id="fmodalTitle"></div><div id="fmodalContent"></div><button class="fmodal-close" onclick="document.getElementById('fmodal').classList.remove('open')">Fermer</button></div></div>
+<!-- CONFIRM DELETE MODAL -->
+<div class="confirm-modal" id="confirmModal">
+  <div class="confirm-box">
+    <h3><i class="ti ti-alert-triangle" style="color:#ff7070;margin-right:6px"></i>Supprimer ce client ?</h3>
+    <p id="confirmMsg">Ce client sera archivé et ne sera plus visible dans le tableau de bord.<br>Vous pourrez le retrouver dans l'onglet <strong>Archivés</strong> de la page Clients.</p>
+    <div class="confirm-btns">
+      <button class="btn-confirm-cancel" onclick="closeConfirm()">Annuler</button>
+      <button class="btn-confirm-delete" id="confirmBtn">Supprimer</button>
+    </div>
+  </div>
+</div>
+<!-- NOUVEAU CONTACT MODAL -->
+<div class="contact-modal" id="contactModal" onclick="if(event.target===this)closeContactModal()">
+  <div class="contact-box" id="contactBox">
+
+    <div class="contact-header">
+      <div class="contact-header-left">
+        <div class="contact-avatar" id="contactAvatar">?</div>
+        <div>
+          <div class="contact-header-title">Nouveau contact</div>
+          <div class="contact-header-sub">Prise de contact</div>
+        </div>
+      </div>
+      <button class="contact-close" onclick="closeContactModal()"><i class="ti ti-x"></i></button>
+    </div>
+
+    <div class="contact-body" id="contactBody">
+      <!-- Colonne gauche : infos -->
+      <div class="contact-col" id="contactColLeft">
+        <div class="contact-section-title"><i class="ti ti-user"></i> Identité</div>
+
+        <div class="cfield-group">
+          <div class="cfield">
+            <label>Prénom</label>
+            <input type="text" id="cf-prenom" placeholder="Jean" oninput="updateContactAvatar()">
+          </div>
+          <div class="cfield">
+            <label>Nom</label>
+            <input type="text" id="cf-nom" placeholder="DUPONT" oninput="updateContactAvatar()">
+          </div>
+        </div>
+
+        <div class="contact-section-title" style="margin-top:16px"><i class="ti ti-map-pin"></i> Adresse</div>
+        <div class="cfield">
+          <label>Adresse</label>
+          <input type="text" id="cf-loc" placeholder="12 rue des Flamboyants">
+        </div>
+        <div class="cfield-group">
+          <div class="cfield">
+            <label>Ville</label>
+            <input type="text" id="cf-ville" placeholder="Saint-Denis">
+          </div>
+          <div class="cfield">
+            <label>Code postal</label>
+            <input type="text" id="cf-cp" placeholder="97400">
+          </div>
+        </div>
+
+        <div class="contact-section-title" style="margin-top:16px"><i class="ti ti-phone"></i> Contact</div>
+        <div class="cfield">
+          <label>Téléphone</label>
+          <input type="tel" id="cf-tel" placeholder="692 000 000">
+        </div>
+        <div class="cfield">
+          <label>Mail</label>
+          <input type="email" id="cf-email" placeholder="jean.dupont@email.com">
+        </div>
+        <div class="cfield">
+          <label>REF / Entreprise</label>
+          <input type="text" id="cf-ref" placeholder="Réf. ou nom entreprise">
+        </div>
+
+        <!-- Notes + Fichiers visibles en mode client-only (cachés sinon, affichés dans col droite) -->
+        <div id="contactClientOnlyExtras" style="display:none">
+          <div class="contact-section-title" style="margin-top:16px"><i class="ti ti-pencil"></i> Notes</div>
+          <div class="cfield">
+            <textarea id="cf-notes-co" placeholder="Observations, détails…" rows="3"></textarea>
+          </div>
+          <div class="contact-section-title" style="margin-top:14px"><i class="ti ti-paperclip"></i> Fichiers joints</div>
+          <div class="cfile-drop" id="cfileDropCo">
+            <i class="ti ti-upload" style="font-size:20px;color:var(--muted)"></i>
+            <span>Glisser-déposer ou <label style="color:#7aa8ff;cursor:pointer">parcourir<input type="file" id="cf-files-co" class="file-hidden" multiple accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx" onchange="previewContactFiles(this,true)"></label></span>
+          </div>
+          <div id="cfilePreviewCo" class="cfile-preview-list"></div>
+        </div>
+      </div>
+
+      <!-- Colonne droite : dossier (cachée en mode client-only) -->
+      <div class="contact-col" id="contactColRight">
+        <div class="contact-section-title"><i class="ti ti-file-description"></i> Dossier</div>
+
+        <div class="cfield-group">
+          <div class="cfield">
+            <label>Statut</label>
+            <select id="cf-statut">
+              <option value="faire-devis">Faire le devis</option>
+              <option value="devis-envoye">Devis envoyé</option>
+              <option value="devis-accepte">Devis accepté</option>
+              <option value="devis-refuser">Devis refusé</option>
+              <option value="prendre-rdv">Prendre RDV</option>
+              <option value="rdv-client">RDV chez le client</option>
+              <option value="devis-poseur">Devis poseur</option>
+              <option value="mettre-en-coupe">Mettre en coupe</option>
+            </select>
+          </div>
+          <div class="cfield">
+            <label>Statut 1</label>
+            <select id="cf-statut1">
+              <option value="">— choisir</option>
+              <option value="en-cours">En cours</option>
+              <option value="tole-perforee">Tôle perforée</option>
+              <option value="tole-toiture">Tôle toiture</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cfield-group" style="margin-top:4px">
+          <div class="cfield">
+            <label>Montant estimé (€)</label>
+            <input type="number" id="cf-montant" placeholder="0.00" min="0" step="0.01">
+          </div>
+          <div class="cfield">
+            <label>Date</label>
+            <input type="text" id="cf-date" placeholder="juin 8" value="">
+          </div>
+        </div>
+
+        <div class="cfield-group" style="margin-top:8px">
+          <label class="ctoggle-label">
+            <input type="checkbox" id="cf-devis-envoye" class="tick-check">
+            <span>Devis envoyé</span>
+          </label>
+          <label class="ctoggle-label">
+            <input type="checkbox" id="cf-appel" class="tick-check">
+            <span>Appel client effectué</span>
+          </label>
+        </div>
+
+        <div class="contact-section-title" style="margin-top:16px"><i class="ti ti-pencil"></i> Notes</div>
+        <div class="cfield">
+          <textarea id="cf-notes" placeholder="Observations, détails de la demande…" rows="4"></textarea>
+        </div>
+
+        <div class="contact-section-title" style="margin-top:16px"><i class="ti ti-paperclip"></i> Fichiers joints</div>
+        <div class="cfile-drop" id="cfileDrop">
+          <i class="ti ti-upload" style="font-size:22px;color:var(--muted)"></i>
+          <span>Glisser-déposer ou <label style="color:#7aa8ff;cursor:pointer">parcourir<input type="file" id="cf-files" class="file-hidden" multiple accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx" onchange="previewContactFiles(this)"></label></span>
+        </div>
+        <div id="cfilePreview" class="cfile-preview-list"></div>
+      </div>
+    </div>
+
+    <div class="contact-footer">
+      <div class="contact-dest">
+        <span style="font-size:12px;color:var(--muted)">Ajouter dans :</span>
+        <label class="cdest-opt">
+          <input type="radio" name="cdest" value="1" checked onchange="onDestChange(this)"> <span>Tableau Prospects</span>
+        </label>
+        <label class="cdest-opt">
+          <input type="radio" name="cdest" value="2" onchange="onDestChange(this)"> <span>Mise en coupe</span>
+        </label>
+        <label class="cdest-opt">
+          <input type="radio" name="cdest" value="client" onchange="onDestChange(this)"> <span>Clients uniquement</span>
+        </label>
+        <label class="cdest-opt">
+          <input type="radio" name="cdest" value="existing" onchange="onDestChange(this)"> <span>Client existant</span>
+        </label>
+      </div>
+      <!-- Panneau client existant -->
+      <div id="existingClientPanel" style="display:none;width:100%;margin-top:8px">
+        <div style="display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;margin-bottom:6px">
+          <i class="ti ti-search" style="color:var(--muted);font-size:13px"></i>
+          <input type="text" id="existingClientSearch" placeholder="Rechercher un client..." oninput="renderExistingClientList()"
+            style="border:none;background:transparent;outline:none;font-size:13px;color:var(--text);width:100%">
+        </div>
+        <div id="existingClientList" style="max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;background:var(--card)"></div>
+        <div id="existingClientSelected" style="display:none;margin-top:6px;padding:6px 10px;background:rgba(74,124,247,.12);border:1px solid rgba(74,124,247,.3);border-radius:8px;font-size:12px;color:#7aa8ff"></div>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted)">
+          <span>Ajouter dans :</span>
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="radio" name="existingTarget" value="1" checked onchange="window._existingTarget=1"> <span style="color:var(--text)">Prospects</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="radio" name="existingTarget" value="2" onchange="window._existingTarget=2"> <span style="color:var(--text)">Mise en coupe</span>
+          </label>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="contact-btn-cancel" onclick="closeContactModal()">Annuler</button>
+        <button class="contact-btn-save" onclick="saveContact()"><i class="ti ti-check"></i> Enregistrer</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FICHE CONTACT MODAL -->
+<div class="fiche-modal" id="ficheModal" onclick="if(event.target===this)closeFiche()">
+  <div class="fiche-box">
+    <div class="fiche-header">
+      <div class="fiche-header-left">
+        <div class="fiche-avatar" id="ficheAvatar">?</div>
+        <div>
+          <div class="fiche-name" id="ficheName">—</div>
+          <div class="fiche-sub" id="ficheSub"></div>
+        </div>
+      </div>
+      <button class="fiche-close" onclick="closeFiche()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="fiche-body" id="ficheBody"></div>
+    <div class="fiche-footer">
+      <button class="fiche-btn-cancel" onclick="closeFiche()">Fermer</button>
+      <button class="fiche-btn-print" onclick="printFiche()"><i class="ti ti-printer"></i> Imprimer</button>
+      <button class="fiche-btn-save" onclick="saveFiche()"><i class="ti ti-device-floppy"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="resize-line" id="resizeLine"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   CONSTANTS
+══════════════════════════════════════════════════ */
+const STATUTS = [
+  {key:'faire-devis',label:'Faire le devis'},{key:'devis-envoye',label:'Devis envoyé'},
+  {key:'devis-accepte',label:'Devis accepté'},{key:'devis-refuser',label:'Devis refusé'},
+  {key:'mettre-en-coupe',label:'Mettre en coupe'},{key:'prendre-rdv',label:'Prendre RDV'},
+  {key:'devis-poseur',label:'Devis poseur'},{key:'rdv-client',label:'RDV chez le client'},
+];
+const SLABELS = Object.fromEntries(STATUTS.map(s=>[s.key,s.label]));
+const STATUTS1 = [
+  {key:'en-cours',label:'En cours',bg:'#E8A020',showNo:true},
+  {key:'tole-perforee',label:'Tôle perforée',bg:'#2A4A8A'},
+  {key:'tole-toiture',label:'Tôle toiture',bg:'#C83050'},
+  {key:'',label:'—',bg:'#888'},
+];
+const S1LABELS = Object.fromEntries(STATUTS1.filter(s=>s.key).map(s=>[s.key,s.label]));
+
+const COL_DEFS = [
+  {id:'nom',w:160,label:'Nom du prospect'},{id:'loc',w:120,label:'Localisation'},
+  {id:'tel',w:120,label:'Téléphone'},{id:'email',w:150,label:'Adresse mail'},
+  {id:'statut',w:130,label:'Statut'},{id:'refEnt',w:100,label:'REF/ENT'},
+  {id:'devisEnvoye',w:90,label:'Devis envoyé'},{id:'appelClient',w:90,label:'Appel client'},
+  {id:'statut1',w:120,label:'Statut 1'},{id:'montant',w:110,label:'Montant'},
+  {id:'date',w:90,label:'Date'},{id:'fichiers',w:120,label:'Fichiers'},
+  {id:'devisFichiers',w:120,label:'Devis'},{id:'enCoupe',w:90,label:'Actions'},
+];
+
+const INIT_DATA = [
+  {nom:'Alain Hoareau',loc:'Saint-Denis',tel:'692 014 391',email:'',refEnt:'',statut:'devis-envoye',devisEnvoye:false,appelClient:false,statut1:'tole-perforee',montant:'3200',date:'mai 11',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'Michel Sylviane',loc:'Saint-Paul',tel:'',email:'',refEnt:'',statut:'devis-envoye',devisEnvoye:false,appelClient:false,statut1:'tole-toiture',montant:'1890',date:'mai 11',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'COLIGNON Alexandra',loc:'Saint-Leu',tel:'692 707 404',email:'',refEnt:'',statut:'prendre-rdv',devisEnvoye:false,appelClient:false,statut1:'tole-toiture',montant:'2450',date:'mai 11',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'BEGUE Frédéric',loc:'Petite-Île',tel:'692 691 029',email:'',refEnt:'',statut:'prendre-rdv',devisEnvoye:false,appelClient:false,statut1:'tole-perforee',montant:'5100',date:'mai 11',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'MORIN Corine',loc:'Saint-Pierre',tel:'692 388 686',email:'',refEnt:'',statut:'devis-poseur',devisEnvoye:false,appelClient:false,statut1:'tole-toiture',montant:'7866.42',date:'mai 11',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'DIJOUX Sonia',loc:'Saint-Joseph',tel:'692 207 013',email:'',refEnt:'',statut:'prendre-rdv',devisEnvoye:false,appelClient:false,statut1:'tole-toiture',montant:'3489.96',date:'mai 11',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'ROGER Batiste',loc:'Saint-André',tel:'692 568 901',email:'',refEnt:'',statut:'devis-accepte',devisEnvoye:true,appelClient:false,statut1:'tole-toiture',montant:'4230',date:'mai 12',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'SUD MULTI SERVICE',loc:'Saint-Pierre',tel:'692 799 212',email:'',refEnt:'',statut:'devis-envoye',devisEnvoye:false,appelClient:false,statut1:'tole-toiture',montant:'9880',date:'mai 13',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'MME FONTAINE Fréd.',loc:'Le Tampon',tel:'692 611 035',email:'',refEnt:'',statut:'devis-envoye',devisEnvoye:false,appelClient:false,statut1:'tole-perforee',montant:'2890.47',date:'mai 13',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'PERON Gildas',loc:'Saint-Benoît',tel:'692 061 379',email:'',refEnt:'',statut:'devis-envoye',devisEnvoye:false,appelClient:false,statut1:'tole-perforee',montant:'1800',date:'mai 13',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'JEAN CLAUDE Cazobon',loc:'Bras-Panon',tel:'692 856 315',email:'',refEnt:'',statut:'faire-devis',devisEnvoye:false,appelClient:false,statut1:'',montant:'',date:'mai 13',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'KBIDY Xavier',loc:'Petite-Île',tel:'',email:'',refEnt:'',statut:'devis-envoye',devisEnvoye:false,appelClient:false,statut1:'tole-toiture',montant:'3489.96',date:'mai 11',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'GRAZIELLA Torney',loc:'Saint-Joseph',tel:'692 461 034',email:'',refEnt:'',statut:'devis-envoye',devisEnvoye:false,appelClient:true,statut1:'tole-toiture',montant:'7866.42',date:'mai 18',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'Franck Lelcancher',loc:'Saint-Denis',tel:'692 651 776',email:'',refEnt:'',statut:'devis-accepte',devisEnvoye:true,appelClient:true,statut1:'tole-perforee',montant:'1200',date:'mai 20',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'HUET Paullette',loc:'Saint-Paul',tel:'',email:'',refEnt:'',statut:'devis-accepte',devisEnvoye:false,appelClient:false,statut1:'tole-perforee',montant:'',date:'mai 20',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'M. Barossi',loc:'Sainte-Marie',tel:'',email:'',refEnt:'',statut:'faire-devis',devisEnvoye:false,appelClient:false,statut1:'en-cours',montant:'1450',date:'mai 22',fichiers:[],devisFichiers:[],clientLivre:false},
+  {nom:'M. Payet',loc:'Saint-Pierre',tel:'',email:'',refEnt:'',statut:'devis-envoye',devisEnvoye:false,appelClient:false,statut1:'',montant:'1200',date:'mai 24',fichiers:[],devisFichiers:[],clientLivre:false},
+];
+
+const STATE = {
+  1:{ data:INIT_DATA.map(r=>({...r,fichiers:[],devisFichiers:[]})), selected:new Set(), colW:Object.fromEntries(COL_DEFS.map(c=>[c.id,c.w])), colV:Object.fromEntries(COL_DEFS.map(c=>[c.id,true])) },
+  2:{ data:[], selected:new Set(), colW:Object.fromEntries(COL_DEFS.map(c=>[c.id,c.w])), colV:Object.fromEntries(COL_DEFS.map(c=>[c.id,true])) }
+};
+
+// Archived clients (deleted from dashboard)
+// {source:'t1'|'t2', data:{...}, deletedAt: Date}
+let ARCHIVE = [];
+
+let activeColModal=1, activeStatutTable=1, activeMultiTable=1;
+let clientFilter='tous';
+let currentPage='dashboard';
+
+/* ══════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════ */
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+
+  if(page==='dashboard'){
+    document.getElementById('dashPage').classList.add('active');
+    document.querySelector('nav a[onclick*="dashboard"]').classList.add('active');
+    document.getElementById('metricsBar').style.display='';
+    applyLayout();
+  } else {
+    document.getElementById('clientsPage').classList.add('active');
+    document.querySelector('nav a[onclick*="clients"]').classList.add('active');
+    document.getElementById('metricsBar').style.display='none';
+    renderClients();
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════════════ */
+function applyLayout() {
+  const headerH = document.getElementById('appHeader').offsetHeight;
+  const metricsH = document.getElementById('metricsBar').offsetHeight;
+  document.getElementById('dashContent').style.paddingTop = (headerH + metricsH + 12) + 'px';
+}
+
+/* ══════════════════════════════════════════════════
+   BUILD THEAD
+══════════════════════════════════════════════════ */
+function buildThead(t) {
+  const row = document.getElementById('theadRow'+t);
+  const cbTh = document.createElement('th');
+  cbTh.className='cb-cell'; cbTh.style.cssText='min-width:36px;width:36px';
+  cbTh.innerHTML=`<input type="checkbox" id="checkAll${t}" onchange="toggleAll(${t},this.checked)">`;
+  row.appendChild(cbTh);
+  COL_DEFS.forEach(c=>{
+    const th=document.createElement('th'); th.id=`th${t}-${c.id}`; th.dataset.col=c.id;
+    if(c.id==='montant') th.style.textAlign='right';
+    if(c.id==='devisEnvoye'||c.id==='appelClient'||c.id==='enCoupe') th.style.textAlign='center';
+    th.innerHTML=`<span class="col-label">${c.label}</span><div class="resize-handle" data-table="${t}" data-col="${c.id}"></div>`;
+    row.appendChild(th);
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   COLGROUP SYNC
+══════════════════════════════════════════════════ */
+function buildColGroups(t) {
+  const s=STATE[t]; const CB_W=36;
+  let html=`<col style="width:${CB_W}px;min-width:${CB_W}px">`;
+  COL_DEFS.forEach(c=>{
+    html+=`<col style="width:${s.colW[c.id]}px;min-width:${s.colW[c.id]}px;${s.colV[c.id]?'':'display:none'}">`;
+  });
+  document.getElementById('theadCols'+t).innerHTML=html;
+  document.getElementById('tbodyCols'+t).innerHTML=html;
+  COL_DEFS.forEach(c=>{ const th=document.getElementById(`th${t}-${c.id}`); if(th) th.style.display=s.colV[c.id]?'':'none'; });
+  const totalW=CB_W+COL_DEFS.filter(c=>s.colV[c.id]).reduce((sum,c)=>sum+s.colW[c.id],0);
+  document.getElementById('theadTable'+t).style.width=totalW+'px';
+  document.getElementById('tbodyTable'+t).style.width=totalW+'px';
+}
+
+/* ══════════════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════════════ */
+function parseMontant(m){ if(!m||!m.trim()) return 0; return parseFloat(m.replace(/[^\d.,]/g,'').replace(',','.')) || 0; }
+function fmtM(n){ return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; }
+function fmtDisplay(m){ if(!m||!m.trim()) return ''; return fmtM(parseMontant(m)); }
+function fileIcon(name){ const e=(name.split('.').pop()||'').toLowerCase(); if(e==='pdf') return 'ti ti-file-type-pdf'; if(['png','jpg','jpeg','gif','webp','bmp'].includes(e)) return 'ti ti-photo'; return 'ti ti-file'; }
+function getVisible(t){ const f=document.getElementById('searchInput'+t).value.toLowerCase(); return STATE[t].data.map((r,i)=>({r,i})).filter(({r})=>!f||r.nom.toLowerCase().includes(f)||r.loc.toLowerCase().includes(f)||(r.email||'').toLowerCase().includes(f)); }
+
+/* ══════════════════════════════════════════════════
+   RENDER TABLE
+══════════════════════════════════════════════════ */
+function renderTable(t){
+  buildColGroups(t);
+  const s=STATE[t]; const tbody=document.getElementById('tbody'+t); tbody.innerHTML='';
+  getVisible(t).forEach(({r,i})=>{
+    const tr=document.createElement('tr');
+    if(s.selected.has(i)) tr.classList.add('selected');
+    const s1=STATUTS1.find(x=>x.key===r.statut1);
+    const mkFileCell=(files,field)=>{
+      if(!s.colV[field]) return `<td style="display:none"></td>`;
+      let h=`<td><div class="file-cell">`;
+      (files||[]).forEach((f,fi)=>{ h+=`<span class="file-thumb" onclick="viewFile(${t},${i},'${field}',${fi})" title="${f.name}"><i class="${fileIcon(f.name)}"></i> ${f.name.length>9?f.name.slice(0,7)+'…':f.name}</span>`; });
+      h+=`<label class="file-add-btn"><i class="ti ti-plus"></i><input type="file" class="file-hidden" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx" multiple onchange="addFiles(${t},${i},'${field}',this)"></label></div></td>`;
+      return h;
+    };
+    const hide=k=>!s.colV[k]?'style="display:none"':'';
+    const nameClass='name-cell'+(r.devisEnvoye?'':' red');
+    const nomDisplay = r.appelClient
+      ? `${r.nom} <span style="font-size:11px;color:#7aa8ff;font-weight:600;opacity:.85">📞</span>`
+      : r.nom;
+    const montantDisplay = r.montant
+      ? `<span style="color:#f0b84a">${fmtDisplay(r.montant)}</span>`
+      : '';
+    const coupeCell = t===1
+      ? `<td ${hide('enCoupe')} style="text-align:center"><button class="btn-send-coupe" onclick="sendToCoupe(${i})" title="Envoyer en mise en coupe"><i class="ti ti-scissors"></i></button></td>`
+      : `<td ${hide('enCoupe')} style="text-align:center"><button class="btn-livre" onclick="toggleLivre(${i})" title="Marquer comme livré et archiver"><i class="ti ti-truck-delivery"></i> Livrer</button></td>`;
+    tr.innerHTML=`
+      <td class="cb-cell"><input type="checkbox" ${s.selected.has(i)?'checked':''} onchange="toggleRow(${t},${i},this.checked)"></td>
+      <td ${hide('nom')}><span class="${nameClass}" contenteditable="true" onblur="updateCell(${t},${i},'nom',this.textContent)">${nomDisplay}</span></td>
+      <td ${hide('loc')}><span class="loc-cell"><i class="ti ti-map-pin" style="font-size:11px"></i><span contenteditable="true" onblur="updateCell(${t},${i},'loc',this.textContent)">${r.loc}</span></span></td>
+      <td ${hide('tel')} contenteditable="true" onblur="updateCell(${t},${i},'tel',this.textContent)">${r.tel}</td>
+      <td ${hide('email')} contenteditable="true" onblur="updateCell(${t},${i},'email',this.textContent)" style="color:rgba(180,210,255,.75)">${r.email||''}</td>
+      <td ${hide('statut')}><span class="badge ${r.statut}" onclick="openStatut(${t},${i},'statut')">${SLABELS[r.statut]||r.statut}</span></td>
+      <td ${hide('refEnt')} contenteditable="true" onblur="updateCell(${t},${i},'refEnt',this.textContent)" style="color:rgba(180,210,255,.65)">${r.refEnt||''}</td>
+      <td ${hide('devisEnvoye')} style="text-align:center"><input type="checkbox" class="tick-check" ${r.devisEnvoye?'checked':''} onchange="updateCheck(${t},${i},'devisEnvoye',this.checked)"></td>
+      <td ${hide('appelClient')} style="text-align:center"><input type="checkbox" class="tick-check" ${r.appelClient?'checked':''} onchange="updateCheck(${t},${i},'appelClient',this.checked)"></td>
+      <td ${hide('statut1')}>${s1&&s1.key?`<span class="badge ${s1.key}" onclick="openStatut(${t},${i},'statut1')">${s1.label}</span>`:`<span style="color:var(--muted);font-size:12px;cursor:pointer" onclick="openStatut(${t},${i},'statut1')">— choisir</span>`}</td>
+      <td ${hide('montant')} class="amount-cell" contenteditable="true" onblur="updateMontant(${t},${i},this.textContent)">${montantDisplay}</td>
+      <td ${hide('date')} contenteditable="true" onblur="updateCell(${t},${i},'date',this.textContent)">${r.date}</td>
+      ${mkFileCell(r.fichiers,'fichiers')}
+      ${mkFileCell(r.devisFichiers,'devisFichiers')}
+      ${coupeCell}
+    `;
+    tbody.appendChild(tr);
+  });
+  updateCheckAll(t); updateActionBar(t);
+  if(t===1||t===2) updateMetrics();
+}
+function renderAll(){ renderTable(1); renderTable(2); }
+
+/* ══════════════════════════════════════════════════
+   METRICS
+══════════════════════════════════════════════════ */
+function updateMetrics(){
+  const rows=getVisible(1);
+  document.getElementById('mCount').textContent=rows.length;
+  document.getElementById('mCA').textContent=fmtM(rows.reduce((s,{r})=>s+parseMontant(r.montant),0));
+  // coupe count
+  document.getElementById('mCoupe').textContent=STATE[2].data.length;
+  // progress bar statut1
+  const perf=rows.filter(({r})=>r.statut1==='tole-perforee').length;
+  const toit=rows.filter(({r})=>r.statut1==='tole-toiture').length;
+  const total=perf+toit;
+  document.getElementById('dPerfN').textContent=perf;
+  document.getElementById('dToitN').textContent=toit;
+  const pct = total===0 ? 50 : Math.round((perf/total)*100);
+  document.getElementById('dBar').style.width=pct+'%';
+  const diff=perf-toit;
+  document.getElementById('dSub').textContent=total===0 ? 'aucune donnée' : `${diff===0?'Égalité':diff>0?'+'+(diff)+' perforée':Math.abs(diff)+' toiture en plus'}`;
+}
+
+/* ══════════════════════════════════════════════════
+   PAGE CLIENTS
+══════════════════════════════════════════════════ */
+function getAllClients(){
+  const all=[];
+  STATE[1].data.forEach((r,i)=>all.push({r,source:'t1',idx:i,archived:false}));
+  STATE[2].data.forEach((r,i)=>all.push({r,source:'t2',idx:i,archived:false}));
+  ARCHIVE.forEach((a,i)=>all.push({r:a.data,source:a.source,idx:i,archived:true,deletedAt:a.deletedAt}));
+  return all;
+}
+
+function setClientFilter(f,btn){
+  clientFilter=f;
+  document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderClients();
+}
+
+function renderClients(){
+  const search=(document.getElementById('clientSearch').value||'').toLowerCase();
+  let all=getAllClients();
+  if(clientFilter==='actifs')    all=all.filter(c=>!c.archived);
+  if(clientFilter==='livres')    all=all.filter(c=>!c.archived&&c.r.clientLivre);
+  if(clientFilter==='supprimes') all=all.filter(c=>c.archived);
+  if(search) all=all.filter(c=>c.r.nom.toLowerCase().includes(search)||(c.r.loc||'').toLowerCase().includes(search)||(c.r.email||'').toLowerCase().includes(search)||(c.r.tel||'').includes(search));
+
+  // update metrics
+  const allC=getAllClients(), actif=allC.filter(c=>!c.archived);
+  document.getElementById('cc-total').textContent=allC.length;
+  document.getElementById('cc-livres').textContent=actif.filter(c=>c.r.clientLivre).length;
+  document.getElementById('cc-encours').textContent=actif.filter(c=>!c.r.clientLivre).length;
+  document.getElementById('cc-archives').textContent=ARCHIVE.length;
+
+  const tbody=document.getElementById('clientsTbody');
+  const empty=document.getElementById('clientsEmpty');
+  const wrap=document.getElementById('clientTableWrap');
+  tbody.innerHTML='';
+
+  if(!all.length){ wrap.style.display='none'; empty.style.display='block'; return; }
+  wrap.style.display=''; empty.style.display='none';
+
+  all.forEach(({r,source,idx,archived,deletedAt})=>{
+    const tr=document.createElement('tr');
+    if(archived) tr.classList.add('archived-row');
+
+    // status dot
+    let dotHtml='';
+    if(archived)         dotHtml='<span class="archived-dot" title="Archivé"></span>';
+    else if(r.clientLivre) dotHtml='<span class="livré-dot" title="Livré"></span>';
+
+    // status pill
+    let statusHtml='';
+    if(archived)           statusHtml='<span class="ct-status archivé"><i class="ti ti-archive" style="font-size:10px"></i> Archivé</span>';
+    else if(r.clientLivre) statusHtml='<span class="ct-status livré"><i class="ti ti-circle-check" style="font-size:10px"></i> Livré</span>';
+    else                   statusHtml='<span class="ct-status actif"><i class="ti ti-clock" style="font-size:10px"></i> En cours</span>';
+
+    // archived note
+    const archNote = archived && deletedAt
+      ? `<div class="archived-note"><i class="ti ti-calendar-minus" style="font-size:10px"></i> archivé le ${deletedAt.toLocaleDateString('fr-FR')}</div>` : '';
+
+    // fichiers (general files)
+    let fichiersHtml='';
+    if(r.fichiers&&r.fichiers.length){
+      fichiersHtml=(r.fichiers||[]).map((f,fi)=>
+        `<span class="ct-file-item fichier-file" onclick="viewClientFile(${idx},'${source}','fichiers',${fi})" title="${f.name}">
+          <i class="${fileIcon(f.name)}" style="font-size:11px"></i> ${f.name.length>18?f.name.slice(0,16)+'…':f.name}
+        </span>`
+      ).join('');
+    } else {
+      fichiersHtml='<span class="ct-nofile">—</span>';
+    }
+    // add button for fichiers
+    fichiersHtml+=`<label class="ct-file-add" title="Ajouter un fichier"><i class="ti ti-plus" style="font-size:11px"></i><input type="file" class="file-hidden" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx" multiple onchange="addClientFile(${idx},'${source}','fichiers',this)"></label>`;
+
+    // devis files
+    let devisHtml='';
+    if(r.devisFichiers&&r.devisFichiers.length){
+      devisHtml=(r.devisFichiers||[]).map((f,fi)=>
+        `<span class="ct-file-item devis-file" onclick="viewClientFile(${idx},'${source}','devisFichiers',${fi})" title="${f.name}">
+          <i class="${fileIcon(f.name)}" style="font-size:11px"></i> ${f.name.length>18?f.name.slice(0,16)+'…':f.name}
+        </span>`
+      ).join('');
+    } else {
+      devisHtml='<span class="ct-nofile">—</span>';
+    }
+    devisHtml+=`<label class="ct-file-add" title="Ajouter un devis"><i class="ti ti-plus" style="font-size:11px"></i><input type="file" class="file-hidden" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx" multiple onchange="addClientFile(${idx},'${source}','devisFichiers',this)"></label>`;
+
+    // action buttons
+    let actionsHtml='';
+    if(archived){
+      actionsHtml=`
+        <button class="btn-ct fiche" onclick="openFiche(${idx},'${source}')"><i class="ti ti-id-badge-2"></i> Fiche</button>
+        <button class="btn-ct restore" onclick="restoreClient(${idx},'${source}')"><i class="ti ti-refresh"></i> Restaurer</button>
+        <button class="btn-ct perm" onclick="permanentDelete(${idx})"><i class="ti ti-trash"></i></button>`;
+    } else {
+      actionsHtml=`
+        <button class="btn-ct fiche" onclick="openFiche(${idx},'${source}')"><i class="ti ti-id-badge-2"></i> Fiche</button>
+        <button class="btn-ct danger" onclick="archiveClient(${idx},'${source}')"><i class="ti ti-archive"></i> Archiver</button>`;
+    }
+
+    tr.innerHTML=`
+      <td>${dotHtml}</td>
+      <td>
+        <div class="ct-name">${r.nom}</div>
+        <div style="margin-top:4px">${statusHtml}</div>
+        ${archNote}
+      </td>
+      <td>
+        ${r.loc?`<div class="ct-contact-row"><i class="ti ti-map-pin"></i><span>${r.loc}</span></div>`:'<span class="ct-nofile">—</span>'}
+      </td>
+      <td>
+        ${r.tel?`<div class="ct-contact-row"><i class="ti ti-phone"></i><a href="tel:${r.tel}">${r.tel}</a></div>`:'<span class="ct-nofile">—</span>'}
+      </td>
+      <td>
+        ${r.email?`<div class="ct-contact-row"><i class="ti ti-mail"></i><a href="mailto:${r.email}">${r.email}</a></div>`:'<span class="ct-nofile">—</span>'}
+      </td>
+      <td><div class="ct-files">${fichiersHtml}</div></td>
+      <td><div class="ct-files">${devisHtml}</div></td>
+      <td><div class="ct-actions">${actionsHtml}</div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* client-page specific file handling */
+function getClientRecord(idx, source){
+  if(source==='t1') return STATE[1].data[idx];
+  if(source==='t2') return STATE[2].data[idx];
+  return ARCHIVE[idx]?.data;
+}
+function addClientFile(idx,source,field,input){
+  const rec=getClientRecord(idx,source); if(!rec) return;
+  Array.from(input.files).forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{rec[field].push({name:file.name,type:file.type,dataUrl:e.target.result}); renderClients();};
+    reader.readAsDataURL(file);
+  });
+  input.value='';
+}
+function viewClientFile(idx,source,field,fi){
+  const rec=getClientRecord(idx,source); if(!rec) return;
+  const file=rec[field][fi]; if(!file) return;
+  document.getElementById('fmodalTitle').textContent=file.name;
+  const c=document.getElementById('fmodalContent'); c.innerHTML='';
+  if(file.type&&file.type.startsWith('image/')){ const img=document.createElement('img'); img.src=file.dataUrl; c.appendChild(img); }
+  else if(file.type==='application/pdf'){ const iframe=document.createElement('iframe'); iframe.src=file.dataUrl; c.appendChild(iframe); }
+  else { c.innerHTML=`<p style="color:var(--muted);padding:20px">Aperçu non disponible. <a href="${file.dataUrl}" download="${file.name}" style="color:var(--blue-act)">Télécharger</a></p>`; }
+  document.getElementById('fmodal').classList.add('open');
+}
+
+/* archive (soft delete) from clients page */
+function archiveClient(idx,source){
+  if(source==='t1'){
+    ARCHIVE.push({source:'t1',data:JSON.parse(JSON.stringify(STATE[1].data[idx])),deletedAt:new Date()});
+    STATE[1].data.splice(idx,1); STATE[1].selected.clear(); renderTable(1);
+  } else {
+    ARCHIVE.push({source:'t2',data:JSON.parse(JSON.stringify(STATE[2].data[idx])),deletedAt:new Date()});
+    STATE[2].data.splice(idx,1); STATE[2].selected.clear(); renderTable(2);
+  }
+  renderClients();
+}
+function restoreClient(archiveIdx,source){
+  const entry=ARCHIVE[archiveIdx]; if(!entry) return;
+  const target=source==='t2'?2:1;
+  STATE[target].data.push({...entry.data}); ARCHIVE.splice(archiveIdx,1);
+  renderTable(target); renderClients();
+}
+function permanentDelete(archiveIdx){
+  if(!confirm('Supprimer définitivement ce client ? Cette action est irréversible.')) return;
+  ARCHIVE.splice(archiveIdx,1); renderClients();
+}
+
+/* confirm modal for delete from dashboard */
+let pendingDelete = null;
+function archiveSelected(t){
+  if(!STATE[t].selected.size) return;
+  const indices=[...STATE[t].selected].sort((a,b)=>b-a);
+  indices.forEach(i=>{
+    const copy=JSON.parse(JSON.stringify(STATE[t].data[i]));
+    copy._archiveId = Date.now()+'_'+Math.random().toString(36).slice(2);
+    // prevent duplicate: skip if same nom+tel already in ARCHIVE
+    const alreadyArchived = ARCHIVE.some(a=>a.data.nom===copy.nom && a.data.tel===copy.tel);
+    if(!alreadyArchived) ARCHIVE.push({source:'t'+t, data:copy, deletedAt:new Date()});
+    STATE[t].data.splice(i,1);
+  });
+  STATE[t].selected.clear();
+  renderTable(t);
+  if(currentPage==='clients') renderClients();
+}
+function deleteSelected(t){
+  if(!STATE[t].selected.size) return;
+  const names = [...STATE[t].selected].map(i=>STATE[t].data[i].nom).join(', ');
+  const count = STATE[t].selected.size;
+  document.getElementById('confirmMsg').innerHTML =
+    `<strong>${count} prospect(s)</strong> seront archivés :<br><span class="confirm-name">${names}</span><br><br>Vous pourrez les retrouver dans l'onglet <strong>Archivés</strong> de la page Clients.`;
+  pendingDelete = t;
+  document.getElementById('confirmModal').classList.add('open');
+  document.getElementById('confirmBtn').onclick = executeDelete;
+}
+function executeDelete(){
+  const t = pendingDelete;
+  [...STATE[t].selected].forEach(i=>{
+    const copy=JSON.parse(JSON.stringify(STATE[t].data[i]));
+    const alreadyArchived = ARCHIVE.some(a=>a.data.nom===copy.nom && a.data.tel===copy.tel);
+    if(!alreadyArchived) ARCHIVE.push({source:'t'+t, data:copy, deletedAt:new Date()});
+  });
+  STATE[t].data = STATE[t].data.filter((_,i)=>!STATE[t].selected.has(i));
+  STATE[t].selected.clear();
+  closeConfirm(); renderTable(t);
+}
+function closeConfirm(){ document.getElementById('confirmModal').classList.remove('open'); pendingDelete=null; }
+
+/* ══════════════════════════════════════════════════
+   TABLE ACTIONS
+══════════════════════════════════════════════════ */
+function updateCell(t,i,f,v){ STATE[t].data[i][f]=v.trim(); if(t===1) updateMetrics(); }
+function updateCheck(t,i,f,v){ STATE[t].data[i][f]=v; if(f==='devisEnvoye') renderTable(t); }
+function updateMontant(t,i,v){ STATE[t].data[i].montant=v.replace(/[^\d.,]/g,'').replace(',','.'); if(t===1) updateMetrics(); }
+function toggleRow(t,i,c){ c?STATE[t].selected.add(i):STATE[t].selected.delete(i); renderTable(t); }
+function toggleAll(t,c){ getVisible(t).forEach(({i})=>c?STATE[t].selected.add(i):STATE[t].selected.delete(i)); renderTable(t); }
+function deselectAll(t){ STATE[t].selected.clear(); renderTable(t); }
+function updateCheckAll(t){ const vis=getVisible(t); const cb=document.getElementById('checkAll'+t); if(!cb) return; const all=vis.length>0&&vis.every(({i})=>STATE[t].selected.has(i)); cb.checked=all; cb.indeterminate=!all&&vis.some(({i})=>STATE[t].selected.has(i)); }
+function updateActionBar(t){ const n=STATE[t].selected.size; document.getElementById('selNum'+t).textContent=n; document.getElementById('actionBar'+t).classList.toggle('visible',n>0); }
+
+function addRow(t){
+  STATE[t].data.push({nom:'Nouveau prospect',loc:'Saint-Denis',tel:'',email:'',refEnt:'',statut:'faire-devis',devisEnvoye:false,appelClient:false,statut1:'',montant:'',date:'juin 8',fichiers:[],devisFichiers:[],clientLivre:false});
+  renderTable(t);
+  setTimeout(()=>{ document.getElementById('tbodyWrap'+t).scrollTop=99999; },50);
+}
+function duplicateSelected(t){
+  [...STATE[t].selected].sort((a,b)=>a-b).forEach(i=>STATE[t].data.push({...STATE[t].data[i],nom:STATE[t].data[i].nom+' (copie)',fichiers:[...STATE[t].data[i].fichiers],devisFichiers:[...STATE[t].data[i].devisFichiers]}));
+  STATE[t].selected.clear(); renderTable(t);
+}
+function exportSelected(t){
+  const rows=[...STATE[t].selected].sort((a,b)=>a-b).map(i=>STATE[t].data[i]);
+  const csv=['Nom;Localisation;Téléphone;Email;REF/ENT;Statut;Montant;Date',...rows.map(r=>`${r.nom};${r.loc};${r.tel};${r.email||''};${r.refEnt||''};${SLABELS[r.statut]||r.statut};${r.montant};${r.date}`)].join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`export_t${t}.csv`; a.click();
+}
+
+function sendToCoupe(i){
+  const copy=JSON.parse(JSON.stringify(STATE[1].data[i])); copy.clientLivre=false;
+  STATE[2].data.push(copy); renderTable(2);
+  const rows=document.getElementById('tbody1').querySelectorAll('tr');
+  const vi=getVisible(1).findIndex(({i:ri})=>ri===i);
+  if(rows[vi]){ rows[vi].classList.add('flash-sent'); setTimeout(()=>rows[vi].classList.remove('flash-sent'),700); }
+  document.getElementById('block2').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function toggleLivre(i){
+  const r = STATE[2].data[i];
+  const copy = JSON.parse(JSON.stringify(r)); copy.clientLivre=true;
+  const already = ARCHIVE.some(a=>a.data.nom===copy.nom && a.data.tel===copy.tel);
+  if(!already) ARCHIVE.push({source:'t2', data:copy, deletedAt:new Date(), livré:true});
+  STATE[2].data.splice(i,1); STATE[2].selected.clear();
+  // Remove matching entry from table 1
+  const match=STATE[1].data.findIndex(d=>d.nom===r.nom&&d.tel===r.tel);
+  if(match>=0){ STATE[1].data.splice(match,1); STATE[1].selected.clear(); renderTable(1); }
+  renderTable(2);
+  if(currentPage==='clients') renderClients();
+}
+
+/* ══════════════════════════════════════════════════
+   STATUT SHEETS
+══════════════════════════════════════════════════ */
+function openStatut(t,idx,mode){
+  activeStatutTable=t;
+  if(mode==='statut'){
+    const cur=STATE[t].data[idx].statut, opts=document.getElementById('shOpts'); opts.innerHTML='';
+    STATUTS.forEach(s=>{ const b=document.createElement('button'); b.className=`sh-opt ${s.key}${s.key===cur?' sel-opt':''}`; b.textContent=s.label; b.onclick=()=>{ STATE[t].data[idx].statut=s.key; closeSheet('sOverlay'); renderTable(t); }; opts.appendChild(b); });
+    document.getElementById('sOverlay').classList.add('open');
+  } else {
+    const cur=STATE[t].data[idx].statut1, opts=document.getElementById('shOpts1'); opts.innerHTML='';
+    STATUTS1.forEach(s=>{ const b=document.createElement('button'); b.className=`sh-opt ${s.key||'empty-opt'}${s.key===cur?' sel-opt':''}`; b.style.background=s.bg; b.innerHTML=s.showNo?`${s.label}<span class="no-icon">⊘</span>`:s.label; b.onclick=()=>{ STATE[t].data[idx].statut1=s.key; closeSheet('s1Overlay'); renderTable(t); }; opts.appendChild(b); });
+    document.getElementById('s1Overlay').classList.add('open');
+  }
+}
+function closeSheet(id){ document.getElementById(id).classList.remove('open'); }
+function openMultiStatut(e,t){ activeMultiTable=t; e.stopPropagation(); const pk=document.getElementById('spicker'),br=e.currentTarget.getBoundingClientRect(); pk.style.left=br.left+'px'; pk.style.bottom=(window.innerHeight-br.top+8)+'px'; pk.style.top='auto'; pk.classList.add('open'); setTimeout(()=>document.addEventListener('click',()=>pk.classList.remove('open'),{once:true}),10); }
+function applyStatut(s){ STATE[activeMultiTable].selected.forEach(i=>STATE[activeMultiTable].data[i].statut=s); document.getElementById('spicker').classList.remove('open'); renderTable(activeMultiTable); }
+
+/* ══════════════════════════════════════════════════
+   COL MODAL
+══════════════════════════════════════════════════ */
+function openColModal(t){ activeColModal=t; const list=document.getElementById('colList'); list.innerHTML=''; COL_DEFS.forEach(c=>{ const div=document.createElement('div'); div.className='col-item'; div.innerHTML=`<label><input type="checkbox" ${STATE[t].colV[c.id]?'checked':''} onchange="toggleCol('${c.id}',this.checked)"> ${c.label}</label>`; list.appendChild(div); }); document.getElementById('colModal').classList.add('open'); }
+function closeColModal(){ document.getElementById('colModal').classList.remove('open'); }
+function toggleCol(id,v){ STATE[activeColModal].colV[id]=v; renderTable(activeColModal); }
+
+/* ══════════════════════════════════════════════════
+   FILE HANDLING
+══════════════════════════════════════════════════ */
+function addFiles(t,rowIdx,field,input){ Array.from(input.files).forEach(file=>{ const r=new FileReader(); r.onload=e=>{ STATE[t].data[rowIdx][field].push({name:file.name,type:file.type,dataUrl:e.target.result}); renderTable(t); }; r.readAsDataURL(file); }); input.value=''; }
+function viewFile(t,rowIdx,field,fi){ const file=STATE[t].data[rowIdx][field][fi]; if(!file) return; document.getElementById('fmodalTitle').textContent=file.name; const c=document.getElementById('fmodalContent'); c.innerHTML=''; if(file.type&&file.type.startsWith('image/')){ const img=document.createElement('img'); img.src=file.dataUrl; c.appendChild(img); } else if(file.type==='application/pdf'){ const iframe=document.createElement('iframe'); iframe.src=file.dataUrl; c.appendChild(iframe); } else { c.innerHTML=`<p style="color:var(--muted);padding:20px">Aperçu non disponible. <a href="${file.dataUrl}" download="${file.name}" style="color:var(--blue-act)">Télécharger</a></p>`; } document.getElementById('fmodal').classList.add('open'); }
+
+/* ══════════════════════════════════════════════════
+   SMOOTH WHEEL + RESIZE
+══════════════════════════════════════════════════ */
+function attachWheelScroll(t){ document.getElementById('tbodyWrap'+t).addEventListener('wheel',e=>{ e.preventDefault(); document.getElementById('tbodyWrap'+t).scrollBy({top:e.deltaY*1.1,behavior:'smooth'}); },{passive:false}); }
+
+(function initResize(){
+  let dragging=false,resT=1,resCol=null,startX=0,startW=0;
+  const line=document.getElementById('resizeLine');
+  document.addEventListener('mousedown',e=>{ const h=e.target.closest('.resize-handle'); if(!h) return; e.preventDefault(); resT=parseInt(h.dataset.table)||1; resCol=h.dataset.col; startX=e.clientX; startW=STATE[resT].colW[resCol]||100; dragging=true; h.classList.add('dragging'); line.style.display='block'; line.style.left=e.clientX+'px'; document.body.style.cursor='col-resize'; document.body.style.userSelect='none'; });
+  document.addEventListener('mousemove',e=>{ if(!dragging) return; STATE[resT].colW[resCol]=Math.max(50,startW+(e.clientX-startX)); line.style.left=e.clientX+'px'; buildColGroups(resT); });
+  document.addEventListener('mouseup',()=>{ if(!dragging) return; dragging=false; line.style.display='none'; document.body.style.cursor=''; document.body.style.userSelect=''; document.querySelectorAll('.resize-handle.dragging').forEach(h=>h.classList.remove('dragging')); buildColGroups(resT); });
+})();
+
+/* ══════════════════════════════════════════════════
+   CONTACT MODAL
+══════════════════════════════════════════════════ */
+let contactFiles = []; // {name, type, dataUrl}
+
+function onDestChange(radio){
+  const isClientOnly = radio.value === 'client';
+  const isExisting   = radio.value === 'existing';
+  document.getElementById('contactColRight').style.display  = isClientOnly ? 'none' : '';
+  document.getElementById('contactClientOnlyExtras').style.display = isClientOnly ? '' : 'none';
+  document.getElementById('contactBody').classList.toggle('client-only', isClientOnly);
+  document.getElementById('contactBox').style.maxWidth = '';
+  document.getElementById('existingClientPanel').style.display = isExisting ? '' : 'none';
+  if(isExisting){
+    selectedExistingClient = null;
+    window._existingTarget = 1;
+    document.querySelector('input[name="existingTarget"][value="1"]').checked = true;
+    document.getElementById('existingClientSearch').value = '';
+    document.getElementById('existingClientSelected').style.display = 'none';
+    renderExistingClientList();
+  }
+}
+
+let selectedExistingClient = null; // {rec, source, idx}
+
+function renderExistingClientList(){
+  const search = (document.getElementById('existingClientSearch').value||'').toLowerCase().trim();
+  const list = document.getElementById('existingClientList');
+  list.innerHTML = '';
+
+  // Collecter tous les clients : STATE t1, t2 + ARCHIVE
+  const all = [];
+  STATE[1].data.forEach((r,i) => all.push({r, source:'t1', idx:i}));
+  STATE[2].data.forEach((r,i) => all.push({r, source:'t2', idx:i}));
+  ARCHIVE.forEach((a,i) => all.push({r:a.data, source:'archive', idx:i}));
+
+  const filtered = search
+    ? all.filter(({r}) =>
+        (r.nom||'').toLowerCase().includes(search) ||
+        (r.tel||'').includes(search) ||
+        (r.loc||'').toLowerCase().includes(search))
+    : all;
+
+  if(!filtered.length){
+    list.innerHTML = `<div style="padding:10px 12px;font-size:12px;color:var(--muted);text-align:center">Aucun client trouvé</div>`;
+    return;
+  }
+
+  filtered.forEach(({r, source, idx}) => {
+    const srcLabel = source==='archive' ? '🗄' : source==='t2' ? '✂' : '📋';
+    const div = document.createElement('div');
+    div.style.cssText = 'padding:7px 12px;cursor:pointer;border-bottom:1px solid var(--border);font-size:12px;display:flex;justify-content:space-between;align-items:center;transition:background .1s';
+    div.innerHTML = `<span style="color:var(--text);font-weight:500">${r.nom||'—'}</span>
+      <span style="color:var(--muted);font-size:11px">${srcLabel} ${r.loc||''} ${r.tel?'· '+r.tel:''}</span>`;
+    div.onmouseover = () => div.style.background = 'rgba(74,124,247,.1)';
+    div.onmouseout  = () => div.style.background = '';
+    div.onclick = () => selectExistingClient({r, source, idx});
+    list.appendChild(div);
+  });
+}
+
+function selectExistingClient({r, source, idx}){
+  selectedExistingClient = {r, source, idx};
+  // Remplir le formulaire avec les données du client
+  const setV = (id, val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
+  const parts = (r.nom||'').split(' ');
+  // Tenter de séparer prénom/nom (premier mot = prénom)
+  setV('cf-prenom', parts[0]||'');
+  setV('cf-nom', parts.slice(1).join(' ')||'');
+  setV('cf-loc', r.loc||'');
+  setV('cf-ville', r.ville||'');
+  setV('cf-cp', r.cp||'');
+  setV('cf-tel', r.tel||'');
+  setV('cf-email', r.email||'');
+  setV('cf-ref', r.refEnt||'');
+  setV('cf-montant', r.montant||'');
+  if(r.statut) document.getElementById('cf-statut').value = r.statut;
+  if(r.statut1) document.getElementById('cf-statut1').value = r.statut1;
+  updateContactAvatar();
+  // Afficher la sélection
+  const srcLabel = source==='archive' ? 'Archivé' : source==='t2' ? 'Mise en coupe' : 'Prospects';
+  const sel = document.getElementById('existingClientSelected');
+  sel.innerHTML = `<i class="ti ti-check" style="margin-right:4px"></i><strong>${r.nom}</strong> — ${srcLabel}${r.loc?' · '+r.loc:''}`;
+  sel.style.display = '';
+}
+
+function openContactModal(dest){
+  // reset form
+  ['cf-prenom','cf-nom','cf-loc','cf-ville','cf-cp','cf-tel','cf-email','cf-ref','cf-montant','cf-notes','cf-notes-co'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('cf-date').value = new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+  document.getElementById('cf-statut').value='faire-devis';
+  document.getElementById('cf-statut1').value='';
+  document.getElementById('cf-devis-envoye').checked=false;
+  document.getElementById('cf-appel').checked=false;
+  // pré-sélectionner la table si précisée (depuis le dashboard)
+  const destVal = dest ? String(dest) : '1';
+  const rDest = document.querySelector(`input[name="cdest"][value="${destVal}"]`);
+  const r1 = rDest || document.querySelector('input[name="cdest"][value="1"]');
+  r1.checked=true;
+  onDestChange(r1);
+  contactFiles=[];
+  renderContactFilePreviews();
+  updateContactAvatar();
+  document.getElementById('contactModal').classList.add('open');
+  setTimeout(()=>document.getElementById('cf-prenom').focus(),100);
+}
+
+function closeContactModal(){
+  document.getElementById('contactModal').classList.remove('open');
+}
+
+function updateContactAvatar(){
+  const p=(document.getElementById('cf-prenom').value||'').trim();
+  const n=(document.getElementById('cf-nom').value||'').trim();
+  const initials = ((p[0]||'')+(n[0]||'')).toUpperCase() || '?';
+  document.getElementById('contactAvatar').textContent=initials;
+  // update header title
+  const full=[p,n].filter(Boolean).join(' ');
+  document.getElementById('contactBox').querySelector('.contact-header-title').textContent = full||'Nouveau contact';
+}
+
+function previewContactFiles(input, clientOnly=false){
+  Array.from(input.files).forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{ contactFiles.push({name:file.name,type:file.type,dataUrl:e.target.result}); renderContactFilePreviews(); };
+    reader.readAsDataURL(file);
+  });
+  input.value='';
+}
+
+function renderContactFilePreviews(){
+  // render in both preview containers (they share the same contactFiles array)
+  ['cfilePreview','cfilePreviewCo'].forEach(id=>{
+    const wrap=document.getElementById(id); if(!wrap) return;
+    wrap.innerHTML='';
+    contactFiles.forEach((f,i)=>{
+      const span=document.createElement('span'); span.className='cfile-preview-item';
+      span.innerHTML=`<i class="${fileIcon(f.name)}" style="font-size:11px"></i>${f.name.length>18?f.name.slice(0,16)+'…':f.name}<span class="rm" onclick="removeContactFile(${i})">✕</span>`;
+      wrap.appendChild(span);
+    });
+  });
+}
+
+function removeContactFile(i){ contactFiles.splice(i,1); renderContactFilePreviews(); }
+
+function saveContact(){
+  const dest = document.querySelector('input[name="cdest"]:checked').value;
+  const prenom=(document.getElementById('cf-prenom').value||'').trim();
+  const nom=(document.getElementById('cf-nom').value||'').trim();
+  const fullNom=[prenom,nom].filter(Boolean).join(' ');
+  if(!fullNom){ document.getElementById('cf-prenom').focus(); document.getElementById('cf-prenom').style.borderColor='#ff7070'; return; }
+  document.getElementById('cf-prenom').style.borderColor='';
+
+  const today=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+  const record = {
+    nom: fullNom,
+    loc: (document.getElementById('cf-loc').value||'').trim(),
+    ville: (document.getElementById('cf-ville').value||'').trim(),
+    cp: (document.getElementById('cf-cp').value||'').trim(),
+    tel: (document.getElementById('cf-tel').value||'').trim(),
+    email: (document.getElementById('cf-email').value||'').trim(),
+    refEnt: (document.getElementById('cf-ref').value||'').trim(),
+    statut: document.getElementById('cf-statut').value||'faire-devis',
+    statut1: document.getElementById('cf-statut1').value||'',
+    montant: (document.getElementById('cf-montant').value||'').toString().trim(),
+    date: (document.getElementById('cf-date').value||today).trim(),
+    devisEnvoye: document.getElementById('cf-devis-envoye').checked,
+    appelClient: document.getElementById('cf-appel').checked,
+    clientLivre: false,
+    fichiers: [],
+    devisFichiers: [...contactFiles],
+    notes: (dest==='client'
+      ? (document.getElementById('cf-notes-co').value||'')
+      : (document.getElementById('cf-notes').value||'')).trim(),
+  };
+
+  if(dest==='existing'){
+    // Client existant : demander la table cible via un mini-choix rapide
+    const target = window._existingTarget || 1;
+    STATE[target].data.push(record); renderTable(target);
+    closeContactModal();
+    renderClients();
+    setTimeout(()=>{
+      const lastRow=document.querySelector('#tbody'+target+' tr:last-child');
+      if(lastRow){ lastRow.classList.add('flash-sent'); setTimeout(()=>lastRow.classList.remove('flash-sent'),700); }
+    },50);
+    return;
+  }
+
+  if(dest==='1'){
+    STATE[1].data.push(record); renderTable(1);
+  } else if(dest==='2'){
+    STATE[2].data.push(record); renderTable(2);
+  } else {
+    const copy=JSON.parse(JSON.stringify(record));
+    ARCHIVE.push({source:'t1', data:copy, deletedAt:new Date()});
+  }
+
+  closeContactModal();
+  renderClients();
+  if(dest!=='client') {
+    const t=parseInt(dest);
+    setTimeout(()=>{
+      const lastRow=document.querySelector('#tbody'+t+' tr:last-child');
+      if(lastRow){ lastRow.classList.add('flash-sent'); setTimeout(()=>lastRow.classList.remove('flash-sent'),700); }
+    },50);
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   FICHE CONTACT
+══════════════════════════════════════════════════ */
+let ficheCtx = null; // {idx, source}
+
+function openFiche(idx, source){
+  const rec = getClientRecord(idx, source);
+  if(!rec) return;
+  ficheCtx = {idx, source};
+
+  // avatar initials
+  const parts = (rec.nom||'').trim().split(' ');
+  const initials = ((parts[0]?.[0]||'')+(parts[1]?.[0]||'')).toUpperCase() || '?';
+  document.getElementById('ficheAvatar').textContent = initials;
+  document.getElementById('ficheName').textContent = rec.nom || '—';
+
+  // sub: status + source badge
+  const isArchived = source !== 't1' && source !== 't2';
+  let statusTxt = isArchived ? '🗄 Archivé' : rec.clientLivre ? '✓ Livré' : '● En cours';
+  let srcTxt = source==='t2' ? '· Mise en coupe' : source==='t1' ? '· Prospects' : '';
+  document.getElementById('ficheSub').innerHTML =
+    `<span>${statusTxt}</span><span style="color:rgba(255,255,255,.2)">${srcTxt}</span>`;
+
+  // build body
+  const body = document.getElementById('ficheBody');
+  body.innerHTML = '';
+
+  const section = (icon, title, html) => {
+    const s = document.createElement('div'); s.className='fiche-section';
+    s.innerHTML=`<div class="fiche-section-title"><i class="ti ti-${icon}"></i>${title}</div>${html}`;
+    body.appendChild(s);
+  };
+
+  const field = (label, id, value, type='text', fullWidth=false) =>
+    `<div class="fiche-field${fullWidth?' style="grid-column:1/-1"':''}">
+      <div class="fiche-label">${label}</div>
+      <input type="${type}" class="fiche-val" id="fv-${id}" value="${(value||'').replace(/"/g,'&quot;')}">
+    </div>`;
+
+  // Identité
+  section('user', 'Identité',
+    `<div class="fiche-grid">
+      ${field('Nom complet','nom', rec.nom, 'text', true)}
+      ${field('Adresse','loc', rec.loc, 'text', true)}
+      ${field('Ville','ville', rec.ville)}
+      ${field('Code postal','cp', rec.cp)}
+      ${field('Téléphone','tel', rec.tel, 'tel', true)}
+      ${field('Mail','email', rec.email, 'email', true)}
+      ${field('REF / Entreprise','refEnt', rec.refEnt, 'text', true)}
+    </div>`
+  );
+
+  // Dossier (hidden for archive-only contacts but shown if data exists)
+  section('file-description', 'Dossier',
+    `<div class="fiche-grid">
+      <div class="fiche-field">
+        <div class="fiche-label">Statut</div>
+        <select class="fiche-val" id="fv-statut">
+          ${STATUTS.map(s=>`<option value="${s.key}"${rec.statut===s.key?' selected':''}>${s.label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fiche-field">
+        <div class="fiche-label">Statut 1</div>
+        <select class="fiche-val" id="fv-statut1">
+          <option value="">— choisir</option>
+          ${STATUTS1.filter(s=>s.key).map(s=>`<option value="${s.key}"${rec.statut1===s.key?' selected':''}>${s.label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fiche-field">
+        <div class="fiche-label">Montant estimé</div>
+        <input type="number" class="fiche-val" id="fv-montant" value="${rec.montant||''}" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div class="fiche-field">
+        <div class="fiche-label">Date</div>
+        <input type="text" class="fiche-val" id="fv-date" value="${rec.date||''}">
+      </div>
+      <div class="fiche-field" style="grid-column:1/-1;display:flex;gap:20px;align-items:center;padding:4px 0">
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer">
+          <input type="checkbox" class="tick-check" id="fv-devisEnvoye" ${rec.devisEnvoye?'checked':''}> Devis envoyé
+        </label>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer">
+          <input type="checkbox" class="tick-check" id="fv-appelClient" ${rec.appelClient?'checked':''}> Appel client
+        </label>
+      </div>
+    </div>`
+  );
+
+  // Notes
+  const notesSec = document.createElement('div'); notesSec.className='fiche-section';
+  notesSec.innerHTML=`<div class="fiche-section-title"><i class="ti ti-pencil"></i>Notes</div>
+    <textarea class="fiche-val" id="fv-notes" rows="3" placeholder="Observations…">${rec.notes||''}</textarea>`;
+  body.appendChild(notesSec);
+
+  // Fichiers
+  const mkChips = (files, type) => files&&files.length
+    ? files.map((f,fi)=>`<span class="fiche-file-chip ${type}" onclick="viewClientFile(${idx},'${source}','${type==='devis'?'devisFichiers':'fichiers'}',${fi})" title="${f.name}"><i class="${fileIcon(f.name)}" style="font-size:11px"></i>${f.name.length>20?f.name.slice(0,18)+'…':f.name}</span>`).join('')
+    : '<span class="fiche-nofile">Aucun fichier</span>';
+
+  const filesSec = document.createElement('div'); filesSec.className='fiche-section';
+  filesSec.innerHTML=`<div class="fiche-section-title"><i class="ti ti-paperclip"></i>Fichiers &amp; Devis</div>
+    <div>
+      <div class="fiche-label" style="margin-bottom:6px">Fichiers joints</div>
+      <div class="fiche-files">${mkChips(rec.fichiers,'fichier')}</div>
+    </div>
+    <div style="margin-top:10px">
+      <div class="fiche-label" style="margin-bottom:6px">Devis</div>
+      <div class="fiche-files">${mkChips(rec.devisFichiers,'devis')}</div>
+    </div>`;
+  body.appendChild(filesSec);
+
+  document.getElementById('ficheModal').classList.add('open');
+}
+
+function saveFiche(){
+  if(!ficheCtx) return;
+  const rec = getClientRecord(ficheCtx.idx, ficheCtx.source);
+  if(!rec) return;
+  const g = id => (document.getElementById('fv-'+id)||{}).value?.trim()||'';
+  rec.nom        = g('nom');
+  rec.loc        = g('loc');
+  rec.ville      = g('ville');
+  rec.cp         = g('cp');
+  rec.tel        = g('tel');
+  rec.email      = g('email');
+  rec.refEnt     = g('refEnt');
+  rec.statut     = g('statut');
+  rec.statut1    = g('statut1');
+  rec.montant    = g('montant');
+  rec.date       = g('date');
+  rec.notes      = g('notes');
+  rec.devisEnvoye  = document.getElementById('fv-devisEnvoye')?.checked||false;
+  rec.appelClient  = document.getElementById('fv-appelClient')?.checked||false;
+  closeFiche();
+  renderClients();
+  // also refresh dashboard tables if this record is live
+  if(ficheCtx.source==='t1') renderTable(1);
+  if(ficheCtx.source==='t2') renderTable(2);
+}
+
+function closeFiche(){
+  document.getElementById('ficheModal').classList.remove('open');
+  ficheCtx = null;
+}
+
+function printFiche(){
+  if(!ficheCtx) return;
+  const rec = getClientRecord(ficheCtx.idx, ficheCtx.source);
+  if(!rec) return;
+
+  const gv = id => (document.getElementById('fv-'+id)||{}).value?.trim() || rec[id] || '';
+  const nom    = gv('nom')    || rec.nom    || '';
+  const loc    = gv('loc')    || rec.loc    || '';
+  const ville  = gv('ville')  || rec.ville  || '';
+  const cp     = gv('cp')     || rec.cp     || '';
+  const tel    = gv('tel')    || rec.tel    || '';
+  const email  = gv('email')  || rec.email  || '';
+  const refEnt = gv('refEnt') || rec.refEnt || '';
+
+  // Construire les lignes d'adresse pour l'étiquette
+  const adresseLigne1 = loc;
+  const adresseLigne2 = [cp, ville].filter(Boolean).join(' ');
+
+  const line = (label, val) => val
+    ? `<div class="line"><span class="lbl">${label} :</span><span class="val">${val}</span></div>`
+    : '';
+
+  const html = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Etiquette — ${nom}</title>
+<style>
+  @page {
+    size: 62mm 60mm;
+    margin: 0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 62mm;
+    height: 60mm;
+    overflow: hidden;
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #fff;
+    color: #000;
+    padding: 4mm 5mm 3mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .line {
+    display: block;
+    font-size: 4mm;
+    font-style: italic;
+    line-height: 1.55;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  .line-mail {
+    display: block;
+    font-size: 4mm;
+    font-style: italic;
+    line-height: 1.55;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .lbl { font-weight: normal; }
+  .val { font-weight: normal; }
+  .spacer { height: 2mm; }
+  @media print {
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+  ${nom          ? `<div class="line"><span class="lbl">Client :</span> <span class="val">${nom}</span></div>` : ''}
+  ${adresseLigne1 ? `<div class="line"><span class="lbl">Adresse :</span> <span class="val">${adresseLigne1}</span></div>` : ''}
+  ${adresseLigne2 ? `<div class="line"><span class="lbl">&nbsp;</span> <span class="val">${adresseLigne2}</span></div>` : ''}
+  <div class="spacer"></div>
+  ${tel   ? `<div class="line"><span class="lbl">telephone :</span> <span class="val">${tel}</span></div>` : ''}
+  ${email ? `<div class="line"><span class="lbl">mail :</span></div><div class="line-mail" id="mailLine"><span class="val">${email}</span></div>` : ''}
+  ${refEnt ? `<div class="spacer"></div><div class="line"><span class="lbl">Ref / Entreprise :</span> <span class="val">${refEnt}</span></div>` : ''}
+</body>
+<script>
+  // Réduit progressivement la police du mail jusqu'à tenir sur une ligne
+  window.addEventListener('load', function() {
+    const el = document.getElementById('mailLine');
+    if (el) {
+      let size = 4;
+      el.style.fontSize = size + 'mm';
+      while (el.scrollWidth > el.clientWidth && size > 1.8) {
+        size = Math.round((size - 0.1) * 10) / 10;
+        el.style.fontSize = size + 'mm';
+      }
+    }
+  });
+<\/script>
+</html>`;
+
+  const win = window.open('', '_blank', 'width=240,height=235');
+  win.document.write(html);
+  win.document.close();
+  win.onload = () => { win.focus(); setTimeout(() => win.print(), 150); };
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  ['cfileDrop','cfileDropCo'].forEach(id=>{
+    const drop=document.getElementById(id); if(!drop) return;
+    drop.addEventListener('dragover',e=>{ e.preventDefault(); drop.style.borderColor='rgba(74,124,247,.7)'; });
+    drop.addEventListener('dragleave',()=>{ drop.style.borderColor=''; });
+    drop.addEventListener('drop',e=>{
+      e.preventDefault(); drop.style.borderColor='';
+      Array.from(e.dataTransfer.files).forEach(file=>{
+        const reader=new FileReader();
+        reader.onload=ev=>{ contactFiles.push({name:file.name,type:file.type,dataUrl:ev.target.result}); renderContactFilePreviews(); };
+        reader.readAsDataURL(file);
+      });
+    });
+  });
+});
+window.addEventListener('resize', ()=>{ if(currentPage==='dashboard') applyLayout(); });
+document.addEventListener('DOMContentLoaded',()=>{
+  buildThead(1); buildThead(2);
+  attachWheelScroll(1); attachWheelScroll(2);
+  applyLayout(); renderAll();
+});
+</script>
+</body>
+</html>
